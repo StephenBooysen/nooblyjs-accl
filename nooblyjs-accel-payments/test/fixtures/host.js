@@ -44,13 +44,14 @@ export function testRegistry() {
 
 /**
  * Mounts the accelerator on a fresh app and listens on a free port.
- * @param {object} [o]   mount options (merged), plus { start: ISO time for the test clock }
+ * @param {object} [o]   mount options (merged), plus { start: ISO time for the test clock, registry: an earlier host's
+ *                       registry, to mount again on its store as a restarted process would }
  */
-export async function startHost(o = {}) {
+export async function startHost({ registry: shared, ...o } = {}) {
   const app = express();
   const eventEmitter = new EventEmitter();
-  const registry = testRegistry();
-  const clock = createTestClock(o.start ?? '2026-03-01T00:00:00.000Z');
+  const registry = shared ?? testRegistry();
+  const clock = o.clock ?? createTestClock(o.start ?? '2026-03-01T00:00:00.000Z');
   const emails = [];
   const seen = [];
   eventEmitter.on('pay.*', (e) => seen.push(e));
@@ -86,6 +87,10 @@ export async function startHost(o = {}) {
     get: (p, opt) => call('GET', p, opt), post: (p, opt) => call('POST', p, opt), patch: (p, opt) => call('PATCH', p, opt), del: (p, opt) => call('DELETE', p, opt),
     async close() {
       await pay.shutdown();
+      await new Promise((r) => server.close(r));
+    },
+    /** A crash, as far as the store is concerned: the server goes and shutdown() never runs. */
+    async abandon() {
       await new Promise((r) => server.close(r));
     },
   };

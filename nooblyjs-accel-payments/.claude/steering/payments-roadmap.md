@@ -27,8 +27,9 @@ Checked 2026-12-04: `npm test` passes on Express 5 and Express 4 (28 pass, 1 ski
 which needs `RUN_STRIPE_TESTS=1`). No tenancy code exists yet (`tenantId` is not in `src/`), so 5.1 is not started.
 
 **Production (2026-12-04):** the [production-readiness review](../../../.claude/spec/production-readiness-review.md)
-found two webhook defects: an unprocessed webhook is lost on a restart, and a failed one is never retried. Fix them
-before anything else (Phase 8a, PY-PR-01 and 02). Phase 8 is the production gate; 4.2 reconciliation moves into it.
+found two webhook defects: an unprocessed webhook is lost on a restart, and a failed one is never retried. Both are
+fixed (Phase 8a, PY-PR-01 and 02; `test/webhooks.test.js`). Phase 8 is the production gate; 4.2 reconciliation moves
+into it.
 
 ## Where we start (2026-11-19)
 
@@ -141,8 +142,8 @@ review).
 
 **8a. Defects (P0, first)**
 
-- [ ] PY-PR-01 Webhook recovery at start. A redelivery of an event that was stored but never processed is processed. Test: crash between storing and processing, restart, and the invoice is paid once.
-- [ ] PY-PR-02 Webhook retries with backoff, then a reconciliation issue; an operator *Replay*; the Webhooks screen shows failures as failed.
+- [x] PY-PR-01 Webhook recovery at start. A redelivery of an event that was stored but never processed is processed. Test: crash between storing and processing, restart, and the invoice is paid once. *(2026-12-04: `test/webhooks.test.js`, including a record stored by the earlier version without its event.)*
+- [x] PY-PR-02 Webhook retries with backoff, then a reconciliation issue; an operator *Replay*; the Webhooks screen shows failures as failed. *(2026-12-04: `test/webhooks.test.js`; issues opened while applying an event are keyed to it, so a replay opens no second one.)*
 
 **8b. Production shell (P0)**
 

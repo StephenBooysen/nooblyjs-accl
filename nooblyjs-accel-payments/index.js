@@ -151,16 +151,21 @@ export async function mount(app, eventEmitter, serviceRegistry, options = {}) {
   if (opts.ui !== false) app.use(`${base}`, express.static(path.join(ROOT, 'src', 'views'), { index: 'index.html', redirect: false }));
 
   const unsubscribeMock = provider.name === 'mock' ? provider.subscribe((body, headers) => S.paymentsService.receiveWebhook('mock', body, headers)) : null;
+  // Webhooks stored but never applied (the process stopped in between) are applied now, in the order they came.
+  const recovered = S.paymentsService.recoverWebhooks();
+  if (recovered) log?.info?.(`[accel-payments] applying ${recovered} webhook(s) stored before the last stop`);
   // The email templates exist before the first notice (an operator's edits to them are kept).
   if (options.customers) await S.notifier.ensureTemplates().catch((err) => log?.warn?.(`[accel-payments] email templates: ${err.message}`));
 
-  // The jobs (spec §6): period close, dunning retries, and once a day the expiring-card notices.
+  // The jobs (spec §6): webhook retries, period close, dunning retries, and once a day the expiring-card notices.
+  // Webhooks run first, so a payment the provider confirmed is settled before dunning would charge again.
   let ticking = null;
   let lastExpiringDay = null;
   async function tick() {
     if (ticking) return ticking;
     ticking = (async () => {
       try {
+        await S.paymentsService.retryWebhooks();
         if (S.billingService) await S.billingService.closeDue();
         await S.paymentsService.runDunning();
         const today = new Date(clock.now()).toISOString().slice(0, 10);
@@ -189,6 +194,7 @@ export async function mount(app, eventEmitter, serviceRegistry, options = {}) {
     collect: P.collect, payInvoice: (invoiceId, o = {}) => P.collect(invoiceId, o), refund: P.refund,
     listPayments: P.listPayments, listRefunds: P.listRefunds, listIssues: P.listIssues, resolveIssue: P.resolveIssue,
     receiveWebhook: P.receiveWebhook, completeAction: P.completeAction, invoiceUrl: P.invoiceUrl, actionUrl: P.actionUrl,
+    listWebhooks: P.listWebhooks, getWebhook: P.getWebhook, replayWebhook: P.replayWebhook, retryWebhooks: P.retryWebhooks,
     ledger: { entries: S.ledger.entries, balances: S.ledger.balances, unbalanced: S.ledger.unbalanced },
   };
   const billing = B && {

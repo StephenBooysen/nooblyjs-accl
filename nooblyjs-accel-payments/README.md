@@ -65,7 +65,7 @@ Roles: `admin`, `finance`, `support`, `readonly`, `service` (steering §5), from
 | `/billing/api/v1/…` | Meters, products, prices, subscriptions (`:change`, `:cancel`, `:pause`, `:resume`, `/preview`), usage, invoices (`:finalize`, `:pay`, `:void`, `:mark-uncollectible`, `/send`, `.pdf`), credit notes |
 | `/payments/p/invoices/{token}` | The hosted checkout (public, signed link): the order and the card form; `?return=/path` (the host's own site only) adds *Back to …* and returns after paying with `?payment=succeeded&invoice=…`. A paid invoice shows its receipt. `/pdf` is the PDF |
 | `/payments/p/actions/{token}` | The 3-D Secure hand-off |
-| `/payments/p/webhooks/{provider}` | Provider webhooks (raw body, signature checked, de-duplicated) |
+| `/payments/p/webhooks/{provider}` | Provider webhooks (raw body, signature checked, stored, then applied; retried on failure, applied at start if the process stopped first; *Replay* on the Webhooks screen) |
 | `/payments/components/*.js` | `card-form.js`, `billing-summary.js` |
 
 Money-moving POSTs (refunds, credit notes, subscriptions, invoice actions) take an `Idempotency-Key`.

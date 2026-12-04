@@ -10,7 +10,8 @@ const PATHS = {
     ['get', '/payments', 'Payment attempts'], ['get', '/payments/{id}', 'A payment and its refunds'],
     ['get', '/refunds', 'Refunds'], ['post', '/refunds', 'Refund a payment (Idempotency-Key)'],
     ['get', '/dunning', 'Invoices being retried, and written off'], ['get', '/reconciliation/issues', 'Disagreements with the provider'],
-    ['post', '/reconciliation/issues/{id}:resolve', 'Mark an issue resolved'], ['get', '/webhooks', 'Provider events received'],
+    ['post', '/reconciliation/issues/{id}:resolve', 'Mark an issue resolved'], ['get', '/webhooks', 'Provider events received: status, attempts, next retry'],
+    ['get', '/webhooks/{id}', 'One provider event'], ['post', '/webhooks/{id}:replay', 'Apply a provider event again (finance, admin)'],
     ['get', '/overview', 'Revenue, open and overdue, failed payments, MRR'],
   ],
   billing: [

@@ -75,7 +75,13 @@ export function paymentsRouter({ express, S, contextOf }) {
     received: S.repos.webhooks.count(),
     lastEventAt: S.repos.webhooks.list().map((w) => w.receivedAt).sort().at(-1) ?? null,
   })));
-  router.get('/webhooks', route('read', (req) => listOf(S.repos.webhooks.list(), { ...req, query: { sort: '-receivedAt', ...req.query } })));
+  router.get('/webhooks', route('read', (req) => listOf(P.listWebhooks(), { ...req, query: { sort: '-receivedAt', ...req.query } })));
+  router.get('/webhooks/:id', route('read', (req) => P.getWebhook(req.params.id)));
+  router.post('/webhooks/:ref', route('invoices.write', (req, ctx) => {
+    const [id, action] = split(req.params.ref);
+    if (action !== 'replay') throw notFound('That action');
+    return P.replayWebhook(id, ctx);
+  }));
   router.get('/audit', route('read', (req) => ({ items: S.audit.list({ action: req.query.action, limit: Math.min(Number(req.query.limit) || 100, 500) }) })));
   router.get('/overview', route('read', () => overview(S)));
   // Last of the one-segment routes: GET /accounts:lookup?externalRef=…

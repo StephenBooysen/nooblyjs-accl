@@ -129,7 +129,7 @@ a { color: var(--accent-link); }
 /* ---- Status pills ------------------------------------------------------------------------------------------------ */
 .pay-status { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--neutral-soft); color: var(--neutral-text); white-space: nowrap; }
 .pay-status-succeeded, .pay-status-paid, .pay-status-active, .pay-status-ok, .pay-status-resolved, .pay-status-processed, .pay-status-default { background: var(--teal-soft); color: var(--teal-text); }
-.pay-status-partially_refunded, .pay-status-open, .pay-status-processing, .pay-status-requires_action, .pay-status-trialing, .pay-status-pending, .pay-status-test { background: var(--warn-soft); color: var(--warn-ink); }
+.pay-status-partially_refunded, .pay-status-open, .pay-status-processing, .pay-status-requires_action, .pay-status-trialing, .pay-status-pending, .pay-status-retrying, .pay-status-test { background: var(--warn-soft); color: var(--warn-ink); }
 .pay-status-failed, .pay-status-past_due, .pay-status-overdue, .pay-status-uncollectible, .pay-status-delinquent, .pay-status-live { background: var(--danger-soft); color: var(--danger-ink); }
 .pay-status-refunded, .pay-status-paused, .pay-status-void, .pay-status-cancelled, .pay-status-draft, .pay-status-inactive, .pay-status-closed { background: var(--neutral-soft); color: var(--neutral-text); }
 

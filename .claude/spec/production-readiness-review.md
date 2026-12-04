@@ -55,7 +55,7 @@ Nine gates. An accelerator is **production ready** when it passes all nine, with
 | PG-7 Recoverable | ✗ | ✗ | ◐ | ✗ |
 | PG-8 Real providers | ✗ | ◐ | ✗ | n/a |
 | PG-9 Released | ✗ | ◐ | ✗ | ✗ |
-| **Verdict** | **Not ready** | **Closest; two defects to fix first** | **Not ready; untested on a real cloud** | **Not ready** |
+| **Verdict** | **Not ready** | **Closest** (its two webhook defects are fixed) | **Not ready; untested on a real cloud** | **Not ready** |
 
 **Summary.** The domain logic is good. Consent, the send pipeline, money arithmetic, the ledger and the operations
 engine are all carefully designed and well tested. What none of the accelerators has yet is the production shell
@@ -67,7 +67,7 @@ around that logic. Three things are missing in every package:
    every process.
 3. **Privacy operations.** None can export or erase one person's data.
 
-The two payments defects in §3.2 lose webhooks and should be fixed before anything else.
+The two payments defects in §3.2 lost webhooks; both were fixed on 2026-12-04.
 
 ## 2. Cross-cutting enhancements (X-PR)
 
@@ -144,7 +144,7 @@ before processing and de-duplicated by event id. Refunds made on Stripe's dashbo
 provider is refused in production and the signing secret is required. A test greps the output for card numbers. The
 hosted checkout's `?return=` is limited to the host's own origin.
 
-**Defects found in the code (fix first).**
+**Defects found in the code (fix first).** *Both fixed on 2026-12-04 (PY-PR-01 and PY-PR-02, `test/webhooks.test.js`).*
 
 1. **A webhook can be lost for good.** `receiveWebhook` stores the event with `processedAt: null`, returns 200, and
    processes it in-process (`src/payments/service.js:508-522`). If the process stops in between, nothing processes it
@@ -234,7 +234,7 @@ loses an event, and each mount has its own measuring instance.
 
 ## 4. Recommended order
 
-1. **Now (days):** PY-PR-01 and PY-PR-02, the two payments defects. AN-PR-01, the duplicate events.
+1. **Now (days):** ~~PY-PR-01 and PY-PR-02, the two payments defects~~ (fixed 2026-12-04). AN-PR-01, the duplicate events.
 2. **Gate 0 (weeks), the production shell in every package:** X-PR-01 guard, X-PR-02 lease (on a lease record until
    C8), X-PR-03 durable storage in CI, X-PR-05 rate limits, X-PR-06 reference host, and X-EN-01 CI.
 3. **Gate 1, by package, for the first product:**

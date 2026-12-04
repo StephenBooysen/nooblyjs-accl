@@ -39,10 +39,18 @@ const WORDS = {
   succeeded: 'Succeeded', partially_refunded: 'Partially refunded', refunded: 'Refunded', failed: 'Failed', processing: 'Processing',
   requires_action: 'Needs 3-D Secure', paid: 'Paid', open: 'Open', overdue: 'Overdue', uncollectible: 'Written off', void: 'Void', draft: 'Draft',
   active: 'Active', paused: 'Paused', past_due: 'Past due', cancelled: 'Cancelled', trialing: 'Trial', delinquent: 'Delinquent', closed: 'Closed',
-  resolved: 'Resolved', pending: 'Pending', inactive: 'Off', test: 'Test mode', live: 'Live mode',
+  resolved: 'Resolved', pending: 'Pending', inactive: 'Off', test: 'Test mode', live: 'Live mode', processed: 'Applied', retrying: 'Retrying',
 };
 const pill = (s, label) => h`<span class="pay-status pay-status-${s}">${label ?? WORDS[s] ?? String(s).replace(/_/g, ' ')}</span>`;
 const REASONS = [['requested_by_customer', 'Requested by customer'], ['duplicate', 'Duplicate payment'], ['fraudulent', 'Fraudulent'], ['other', 'Other']];
+
+/** A webhook's status, with what it did, why it failed, or when it is tried again. */
+const hookStatus = (w) => {
+  if (w.status === 'processed') return h`${pill('processed')}<span class="pay-sub">${String(w.result ?? '').replace(/-/g, ' ')}</span>`;
+  if (w.status === 'retrying') return h`${pill('retrying', `Retrying · attempt ${w.attempts + 1}`)}<span class="pay-sub">${when(w.nextAttemptAt)} · ${w.lastError ?? ''}</span>`;
+  if (w.status === 'failed') return h`${pill('failed', `Failed · ${plural(w.attempts, 'attempt')}`)}<span class="pay-sub">${w.lastError ?? ''}</span>`;
+  return pill('pending', 'Waiting');
+};
 
 /** A payment's state with its refunds in it. */
 const payState = (p) => (p.status !== 'succeeded' ? p.status : (p.refunded?.amount ?? 0) >= p.amount.amount ? 'refunded' : (p.refunded?.amount ?? 0) > 0 ? 'partially_refunded' : 'succeeded');
@@ -467,8 +475,9 @@ const views = {
     const [p, { items }] = await Promise.all([providerInfo(), api(`${PAY}/webhooks?limit=200`)]);
     mount(h`${header('Webhooks', `Events ${providerWord()} sends here: checked against the signing secret, recorded once, then applied.`)}
       <div class="pay-grid"><div class="pay-col">
-        ${card('Received', table([{ label: 'Received' }, { label: 'Event' }, { label: 'Provider event' }, { label: 'Result' }],
-          items.map((w) => h`<tr><td>${when(w.receivedAt)}</td><td class="pay-mono">${w.type}</td><td class="pay-mono">${w.eventId}</td><td>${w.processedAt ? pill(w.result === 'error' ? 'failed' : 'processed', w.result ?? 'Processed') : pill('pending', 'Waiting')}</td></tr>`),
+        ${card('Received', table([{ label: 'Received' }, { label: 'Event' }, { label: 'Provider event' }, { label: 'Status' }, { label: '' }],
+          items.map((w) => h`<tr><td>${when(w.receivedAt)}</td><td class="pay-mono">${w.type}</td><td class="pay-mono">${w.eventId}</td><td>${hookStatus(w)}</td>
+            <td>${w.replayable && ['failed', 'retrying'].includes(w.status) ? h`<button type="button" class="pay-link-btn" data-action="replay" data-id="${w.id}">Replay<span class="visually-hidden"> ${w.eventId}</span></button>` : ''}</td></tr>`),
           'No events yet.', 'Received events'), { id: 'received-title', sub: `${plural(p.received ?? items.length, 'event')}${p.lastEventAt ? ` · last ${when(p.lastEventAt)}` : ''}` })}
       </div><aside class="pay-col">
         ${card('Endpoint', h`<pre class="pay-code">${p.webhookUrl}</pre>
@@ -756,6 +765,9 @@ main.addEventListener('click', async (e) => {
       await api(`${BILL}/prices/${btn.dataset.id}`, { method: 'PATCH', body: { active: !btn.dataset.active } });
     } else if (action === 'resolve') {
       await api(`${PAY}/reconciliation/issues/${btn.dataset.id}:resolve`, { method: 'POST', body: {} });
+    } else if (action === 'replay') {
+      const w = await api(`${PAY}/webhooks/${btn.dataset.id}:replay`, { method: 'POST', body: {} });
+      toast(w.status === 'processed' ? 'Applied.' : `Still failing: ${w.lastError ?? 'see the event'}.`, w.status !== 'processed');
     }
     route();
   } catch (err) {

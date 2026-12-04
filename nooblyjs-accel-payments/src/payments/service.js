@@ -451,13 +451,23 @@ export function createPaymentsService(S) {
 
   // ---- webhooks -------------------------------------------------------------------------------------------------
 
-  async function openIssue(kind, message, ref) {
-    const issue = await repos.issues.insert({ id: newId('iss'), kind, message, ref, status: 'open', at: iso() });
+  /**
+   * Records a disagreement with the provider. With a `key` the issue is opened once: applying the same webhook again
+   * (a retry, a replay, a restart) finds the issue it opened before.
+   */
+  async function openIssue(kind, message, ref, { key = null } = {}) {
+    const id = key ? `iss_${hashOf(key).slice(0, 24)}` : newId('iss');
+    if (key) {
+      const existing = repos.issues.get(id);
+      if (existing) return existing;
+    }
+    const issue = await repos.issues.insert({ id, kind, message, ref, status: 'open', at: iso() });
     events.emit('pay.reconciliation.issue', { issueId: issue.id, kind, ref });
     return issue;
   }
 
   async function processEvent(e) {
+    const once = (kind) => ({ key: `${provider.name}:${e.id}:${kind}` });
     if (e.type === 'charge.succeeded' || e.type === 'charge.failed' || e.type === 'charge.requires_action') {
       const payment = repos.payments.list((p) => p.providerRef === e.data.chargeRef)[0];
       if (!payment) return 'unknown-charge';
@@ -470,17 +480,17 @@ export function createPaymentsService(S) {
       if (repos.refunds.list((r) => r.providerRef === e.data.refundRef).length) return 'known-refund';
       const payment = repos.payments.list((p) => p.providerRef === e.data.chargeRef)[0];
       if (!payment) {
-        await openIssue('refund_unknown_charge', `The provider refunded a charge this accelerator does not know (${e.data.chargeRef}).`, { type: 'charge', id: e.data.chargeRef });
+        await openIssue('refund_unknown_charge', `The provider refunded a charge this accelerator does not know (${e.data.chargeRef}).`, { type: 'charge', id: e.data.chargeRef }, once('refund_unknown_charge'));
         return 'unknown-charge';
       }
       const record = await repos.refunds.insert({ id: newId('re'), paymentId: payment.id, accountId: payment.accountId, invoiceId: payment.invoiceId, amount: e.data.amount, status: 'succeeded', reason: 'Refunded on the provider\'s dashboard', providerRef: e.data.refundRef, by: { type: 'provider', id: provider.name }, source: 'provider' });
       await bookRefund(record, payment);
-      await openIssue('refund_outside', `${format(e.data.amount)} was refunded on the provider's dashboard, not here. It is recorded; check it was meant.`, { type: 'refund', id: record.id });
+      await openIssue('refund_outside', `${format(e.data.amount)} was refunded on the provider's dashboard, not here. It is recorded; check it was meant.`, { type: 'refund', id: record.id }, once('refund_outside'));
       return 'recorded-outside';
     }
     if (e.type === 'dispute.created') {
       const payment = repos.payments.list((p) => p.providerRef === e.data.chargeRef)[0];
-      await openIssue('dispute', `The cardholder disputed ${e.data.amount ? format(e.data.amount) : 'a payment'} (${e.data.reason ?? 'no reason given'}).`, payment ? { type: 'payment', id: payment.id } : { type: 'charge', id: e.data.chargeRef });
+      await openIssue('dispute', `The cardholder disputed ${e.data.amount ? format(e.data.amount) : 'a payment'} (${e.data.reason ?? 'no reason given'}).`, payment ? { type: 'payment', id: payment.id } : { type: 'charge', id: e.data.chargeRef }, once('dispute'));
       return 'issue-opened';
     }
     if (e.type === 'method.updated') {
@@ -492,7 +502,102 @@ export function createPaymentsService(S) {
     return 'ignored';
   }
 
-  /** A provider's webhook: signature checked on the raw body, de-duplicated by its event id, processed in order. */
+  // A webhook record keeps the provider's event (normalised: refs, amounts, card display data, never a card number) so it
+  // can be applied after a restart, retried and replayed. Its status: pending (stored, not yet applied), processed,
+  // retrying (an attempt failed; nextAttemptAt says when the next one runs) or failed (every attempt failed; an issue is
+  // open). Production-readiness review PY-PR-01 and PY-PR-02.
+
+  /** The waits after each failed attempt; after the last, the event is failed and flagged. */
+  const WEBHOOK_RETRY_MS = [60_000, 5 * 60_000, 30 * 60_000, 2 * 3600_000, 12 * 3600_000];
+  /** A pending event older than this that is not being applied was left behind (a write failed); the tick applies it. */
+  const WEBHOOK_STUCK_MS = 5 * 60_000;
+  const webhookInFlight = new Set();
+  const byReceived = (a, b) => (a.receivedAt < b.receivedAt ? -1 : a.receivedAt > b.receivedAt ? 1 : 0);
+  const clip = (text) => String(text ?? '').slice(0, 300);
+
+  /** Records stored before statuses existed carry only processedAt and result. */
+  function webhookStatus(w) {
+    if (w.status) return w.status;
+    if (!w.processedAt) return 'pending';
+    return String(w.result ?? '').startsWith('failed') ? 'failed' : 'processed';
+  }
+
+  /** A webhook as the API shows it: its status, without the stored event. */
+  function webhookView(w) {
+    if (!w) return null;
+    const { event, ...rest } = w;
+    return { ...rest, status: webhookStatus(w), attempts: w.attempts ?? (w.processedAt ? 1 : 0), replayable: Boolean(event) };
+  }
+
+  const webhookIssueId = (webhookId) => `iss_${hashOf(`webhook:${webhookId}`).slice(0, 24)}`;
+
+  /** Opens (or reopens) the one issue for a webhook that could not be applied. */
+  async function flagWebhook(w, message) {
+    const id = webhookIssueId(w.id);
+    const existing = repos.issues.get(id);
+    if (existing?.status === 'open') return existing;
+    const issue = existing
+      ? await repos.issues.update(id, (i) => ({ ...i, status: 'open', message, at: iso(), resolvedAt: null, resolvedBy: null }))
+      : await repos.issues.insert({ id, kind: 'webhook_failed', message, ref: { type: 'webhook', id: w.id }, status: 'open', at: iso() });
+    events.emit('pay.reconciliation.issue', { issueId: issue.id, kind: issue.kind, ref: issue.ref });
+    return issue;
+  }
+
+  /** Once the event is applied, its issue is resolved by the system. */
+  async function settleWebhookIssue(webhookId) {
+    const id = webhookIssueId(webhookId);
+    if (repos.issues.get(id)?.status !== 'open') return;
+    await repos.issues.update(id, (i) => ({ ...i, status: 'resolved', resolvedAt: iso(), resolvedBy: { type: 'system', id: 'webhooks', name: 'Applied on a later attempt' } }));
+  }
+
+  /**
+   * Applies a stored webhook's event, in order with the other background work. A failure schedules the next attempt
+   * from WEBHOOK_RETRY_MS, or after the last marks the event failed and opens an issue. `manual` (an operator's replay)
+   * applies an event even when it was applied before; processEvent is idempotent. Returns null when the event is
+   * already being applied, else a promise that resolves when it has run.
+   */
+  function processWebhook(id, { manual = false } = {}) {
+    if (webhookInFlight.has(id)) return null;
+    webhookInFlight.add(id);
+    return work.run(async () => {
+      try {
+        const w = repos.webhooks.get(id);
+        if (!w) return;
+        const before = webhookStatus(w);
+        if (before === 'processed' && !manual) return;
+        if (!w.event) {
+          const message = `The ${w.type} event ${w.eventId} was stored by an earlier version without its body, and was never applied. Resend it from the provider's dashboard: it is applied when it arrives.`;
+          const failed = await repos.webhooks.update(id, (x) => ({ ...x, status: 'failed', nextAttemptAt: null, lastError: 'Stored without the event body.' }));
+          await flagWebhook(failed, message);
+          return;
+        }
+        const attempts = (w.attempts ?? 0) + 1;
+        let result;
+        try {
+          result = await processEvent(w.event);
+        } catch (err) {
+          const exhausted = before === 'failed' || attempts > WEBHOOK_RETRY_MS.length;
+          S.log?.error?.(`[accel-payments] webhook ${w.eventId} (${w.type}) failed on attempt ${attempts}: ${err.message}`);
+          const failed = await repos.webhooks.update(id, (x) => ({
+            ...x, status: exhausted ? 'failed' : 'retrying', attempts, lastAttemptAt: iso(), lastError: clip(err.message),
+            nextAttemptAt: exhausted ? null : iso(now() + WEBHOOK_RETRY_MS[attempts - 1]), result: `failed: ${clip(err.message)}`,
+          }));
+          if (exhausted) await flagWebhook(failed, `The ${w.type} event ${w.eventId} could not be applied after ${attempts} attempts (${clip(err.message)}). Replay it from Webhooks once the cause is fixed.`);
+          return;
+        }
+        await repos.webhooks.update(id, (x) => ({ ...x, status: 'processed', attempts, lastAttemptAt: iso(), processedAt: iso(), nextAttemptAt: null, lastError: null, result }));
+        await settleWebhookIssue(id);
+      } finally {
+        webhookInFlight.delete(id);
+      }
+    });
+  }
+
+  /**
+   * A provider's webhook: signature checked on the raw body, stored with its event, then applied in order. Only an
+   * event that was applied (or is being applied now) is a duplicate: one stored but never applied, because the
+   * process stopped or every attempt failed, is applied again when the provider redelivers it.
+   */
   async function receiveWebhook(name, rawBody, headers) {
     if (name !== provider.name) throw notFound('That provider');
     try {
@@ -503,24 +608,55 @@ export function createPaymentsService(S) {
     }
     const e = provider.webhooks.parse(rawBody);
     const id = `wh_${hashOf(`${name}:${e.id}`).slice(0, 32)}`;
-    if (repos.webhooks.get(id)) return { received: true, duplicate: true };
+    const existing = repos.webhooks.get(id);
+    if (existing) {
+      if (webhookStatus(existing) === 'processed' || webhookInFlight.has(id)) return { received: true, duplicate: true };
+      if (!existing.event) await repos.webhooks.update(id, (w) => ({ ...w, event: e }));
+      processWebhook(id);
+      return { received: true, duplicate: false, redelivered: true };
+    }
     try {
-      await repos.webhooks.insert({ id, provider: name, eventId: e.id, type: e.type, receivedAt: iso(), processedAt: null, result: null });
+      await repos.webhooks.insert({
+        id, provider: name, eventId: e.id, type: e.type, event: e, status: 'pending', attempts: 0,
+        receivedAt: iso(), processedAt: null, nextAttemptAt: null, lastError: null, result: null,
+      });
     } catch (err) {
       if (err.status === 409) return { received: true, duplicate: true };
       throw err;
     }
-    work.run(async () => {
-      let result;
-      try {
-        result = await processEvent(e);
-      } catch (err) {
-        result = `failed: ${err.message}`;
-        S.log?.error?.(`[accel-payments] webhook ${e.id} (${e.type}) failed: ${err.message}`);
-      }
-      await repos.webhooks.update(id, (w) => ({ ...w, processedAt: iso(), result }));
-    });
+    processWebhook(id);
     return { received: true, duplicate: false };
+  }
+
+  /** At mount: applies every webhook that was stored but never applied, oldest first (PY-PR-01). Returns how many. */
+  function recoverWebhooks() {
+    const pending = repos.webhooks.list((w) => webhookStatus(w) === 'pending').sort(byReceived);
+    for (const w of pending) processWebhook(w.id);
+    return pending.length;
+  }
+
+  /** The jobs tick: retries what is due, and anything left pending; resolves when they have run (PY-PR-02). */
+  async function retryWebhooks() {
+    const t = now();
+    const due = repos.webhooks.list((w) => {
+      const status = webhookStatus(w);
+      if (status === 'retrying') return Boolean(w.nextAttemptAt) && Date.parse(w.nextAttemptAt) <= t;
+      return status === 'pending' && Date.parse(w.receivedAt) <= t - WEBHOOK_STUCK_MS;
+    }).sort(byReceived);
+    for (const w of due) processWebhook(w.id);
+    await work.idle();
+    return due.length;
+  }
+
+  /** An operator applies an event again (finance or admin): after a fix, or to check a processed one. Audited. */
+  async function replayWebhook(id, ctx = SYSTEM) {
+    assertCan(ctx, 'invoices.write');
+    const w = repos.webhooks.must(id, 'The webhook');
+    if (!w.event) throw conflict('This event was stored without its body. Resend it from the provider\'s dashboard: it is applied when it arrives.');
+    if (webhookInFlight.has(id)) throw conflict('This event is being applied now.');
+    await audit.record({ ctx, action: 'webhook.replayed', ref: { type: 'webhook', id }, details: { eventId: w.eventId, type: w.type, status: webhookStatus(w) } });
+    await processWebhook(id, { manual: true });
+    return webhookView(repos.webhooks.get(id));
   }
 
   // ---- expiring cards -------------------------------------------------------------------------------------------
@@ -551,6 +687,9 @@ export function createPaymentsService(S) {
     setupMethod, confirmMethod, makeDefault, removeMethod, listMethods,
     collect, runDunning, retryOverdue, markPaid, markUncollectible,
     actionFor, completeAction, refund, receiveWebhook, checkExpiring, openIssue,
+    recoverWebhooks, retryWebhooks, replayWebhook,
+    listWebhooks: (test = () => true) => repos.webhooks.list().map(webhookView).filter(test),
+    getWebhook: (id) => webhookView(repos.webhooks.must(id, 'The webhook')),
     invoiceUrl, actionUrl, tokens,
     listPayments: (test) => repos.payments.list(test),
     listRefunds: (test) => repos.refunds.list(test),

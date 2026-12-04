@@ -97,7 +97,7 @@ All records: `id` (prefixed, e.g. `acct_…`), `tenantId?`, `version` (optimisti
 | `pay_payments` | payment attempt | `invoiceId?`, `accountId`, `methodId`, `amount`, `status` (`requires_action`/`processing`/`succeeded`/`failed`), `providerRef`, `failure` (`code`, `message`) |
 | `pay_refunds` | refund | `paymentId`, `amount`, `status`, `reason`, `providerRef` |
 | `pay_ledger` | ledger entry | append-only, double-entry: `txId`, `account` (`receivable`, `cash`, `revenue`, `tax_payable`, `customer_credit`, `refunds`), `debit`, `credit`, `ref` (invoice/payment/refund), `at` |
-| `pay_webhooks` | provider event | `provider`, `eventId` (unique), `type`, `receivedAt`, `processedAt`, `result` |
+| `pay_webhooks` | provider event | `provider`, `eventId` (unique), `type`, `event` (the normalised event, kept so it can be applied after a restart or replayed; never card data), `status` (`pending`/`processed`/`retrying`/`failed`), `attempts`, `nextAttemptAt`, `lastError`, `receivedAt`, `processedAt`, `result` |
 | `pay_idempotency` | idempotency | `key`, `route`, `requestHash`, `response`, `expiresAt` (24 h) |
 | `pay_audit` | audit | as in customers (`AuditService`), with amounts kept and card data never present |
 
@@ -162,7 +162,7 @@ Lists use the customers conventions (`filter[...]`, `sort`, `limit`, `offset`, `
 | `usage` (POST, batch up to 1,000), `accounts/{id}/usage?period=` | Idempotent by key |
 | `invoices`, `invoices/{id}:finalize`, `:pay`, `:void`, `:mark-uncollectible`, `:send`, `invoices/{id}.pdf` | |
 | `credit-notes`, `refunds`, `payments` | Refunds and credit notes need `Idempotency-Key`; a refund takes `reasonCode` (`requested_by_customer`, `duplicate`, `fraudulent`, `other`) and `notifyCustomer`; `payments/{id}` carries its card and refunds |
-| `provider`, `webhooks` | The connection (name, test or live, account id, webhook URL and events) and the events received |
+| `provider`, `webhooks`, `webhooks/{id}`, `webhooks/{id}:replay` | The connection (name, test or live, account id, webhook URL and events); the events received with their status (never the stored event); replay applies an event again (`finance`, audited) |
 | `reports/revenue`, `reports/mrr`, `reports/aging`, `exports/{kind}.csv` | `reporting` module |
 | `reconciliation/issues` | |
 
@@ -217,8 +217,12 @@ payment failed, card expiring) through its consent and suppression pipeline.
 - PCI DSS **SAQ A**: card data only in provider-hosted fields/pages; CSP additions for the provider's domains are
   documented per provider (Stripe: `js.stripe.com`, `api.stripe.com`, frames; Paystack: `js.paystack.co`).
 - Provider secrets come from options/env and are never stored, logged or returned.
-- Webhooks: raw-body signature check, timestamp tolerance (Stripe), de-duplicated by event id, processed through the
-  queue so a slow handler never times out the provider.
+- Webhooks: raw-body signature check, timestamp tolerance (Stripe), stored with the normalised event, then applied in
+  the background so a slow handler never times out the provider. Only an event that was applied is a duplicate. One
+  stored but never applied (the process stopped) is applied at the next start, or when the provider redelivers it. A
+  failed attempt is retried after 1 min, 5 min, 30 min, 2 h and 12 h (on the jobs tick, before dunning), then the event
+  is `failed` with a `webhook_failed` reconciliation issue, which resolves itself when a replay succeeds. Issues opened
+  while applying an event have an id derived from the event, so applying it again opens none.
 - Refunds above `support.refundLimit` need `finance`; every refund and credit note is audited with reason.
 - Tenancy (optional, as customers): `tenancy.enabled` scopes every record by `tenantId`.
 
@@ -257,4 +261,9 @@ payment failed, card expiring) through its consent and suppression pipeline.
   emails `pay-refund-receipt`.
 - **Not in the mock-ups' scope yet**: Apple Pay and Google Pay buttons, a schedule that ends after N payments, weekly
   and quarterly schedules (prices are monthly or yearly), and Stripe Radar risk scores on the payment details.
+- **Webhook recovery and retries** (2026-12-04, roadmap 8a, PY-PR-01 and PY-PR-02): the record keeps the normalised
+  event so nothing depends on the request that brought it. Retries run on the jobs tick, not on their own timers, so a
+  host that runs the tick by hand (tests, `jobs.enabled: false`) controls them. A record stored by an earlier version
+  without its event can't be replayed: it is marked `failed` with an issue at start, and applied when the provider
+  resends it.
 
