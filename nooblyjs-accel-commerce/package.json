@@ -25,34 +25,32 @@
     "accelerator"
   ],
   "author": "Stephen Booysen",
-  "license": "ISC",
+  "license": "GPL-3.0-only",
   "bugs": {
     "url": "https://github.com/nooblyjs/nooblyjs-apps-commerce/issues"
   },
   "homepage": "https://github.com/nooblyjs/nooblyjs-apps-commerce#readme",
   "dependencies": {
-    "@anthropic-ai/claude-code": "^1.0.81",
-    "@google/gemini-cli": "^0.2.1",
     "bcryptjs": "^3.0.2",
-    "body-parser": "^1.20.2",
+    "body-parser": "^1.20.9",
     "ejs": "^3.1.9",
     "express": "^4.18.2",
     "express-session": "^1.17.3",
     "jsonwebtoken": "^9.0.2",
     "mime-types": "^3.0.1",
     "multer": "^2.0.0-rc.4",
-    "nooblyjs-core": "1.0.0",
+    "nooblyjs-core": "file:../../nooblyjs-core",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0",
     "passport-local": "^1.0.0",
     "stripe": "^18.5.0",
-    "uuid": "^11.1.0"
+    "uuid": "^11.1.1"
   },
   "devDependencies": {
     "jest": "^30.1.3",
-    "supertest": "^7.1.4",
     "nodemon": "^3.1.10",
-    "rimraf": "^6.0.1"
+    "rimraf": "^6.0.1",
+    "supertest": "^7.1.4"
   },
   "jest": {
     "testEnvironment": "node",
@@ -66,5 +64,8 @@
       "app.js",
       "src/**/*.js"
     ]
+  },
+  "overrides": {
+    "qs": "^6.17.1"
   }
 }

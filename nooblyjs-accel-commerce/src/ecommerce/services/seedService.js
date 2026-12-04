@@ -69,10 +69,19 @@ class SeedService {
         return;
       }
 
-      const hashedPassword = await bcrypt.hash('admin123', 10);
+      // Credentials come from the environment only. There is no default password in the code,
+      // and no password is ever written to the log.
+      const adminEmail = process.env.COMMERCE_ADMIN_EMAIL || 'admin@ecommerce.com';
+      const adminPassword = process.env.COMMERCE_ADMIN_PASSWORD;
+      if (!adminPassword) {
+        this.logger.error('COMMERCE_ADMIN_PASSWORD is not set: the admin user was not created.');
+        return;
+      }
+
+      const hashedPassword = await bcrypt.hash(adminPassword, 10);
 
       const adminUser = {
-        email: 'admin@ecommerce.com',
+        email: adminEmail,
         password: hashedPassword,
         firstName: 'Admin',
         lastName: 'User',

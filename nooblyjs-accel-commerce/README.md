@@ -51,9 +51,19 @@ This application consists of three integrated modules that work together to prov
 npm install
 ```
 
+### Credentials
+
+Nothing secret is stored in the repository. Set these in the environment:
+
+- `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`: Google sign-in (disabled when unset).
+- `GOOGLE_CALLBACK_URL`: defaults to `http://localhost:3001/api/auth/google/callback`.
+- `USERS_FILE`: local user store, defaults to `data/users.json` (gitignored).
+- `COMMERCE_ADMIN_EMAIL` (default `admin@ecommerce.com`) and `COMMERCE_ADMIN_PASSWORD`: the seeded admin account. If
+  the password is not set, no admin is created, and the log says so. The password is never logged.
+
 ### Development
 ```bash
-npm run dev:web
+npm run dev    # nodemon on src/ and app.js
 ```
 
 ### Production

@@ -4,8 +4,14 @@ const bcrypt = require('bcryptjs');
 const fs = require('fs').promises;
 const path = require('path');
 
-const USERS_FILE = path.join(__dirname, '../../data/users.json');
-const GOOGLE_CONFIG = require('../../data/google-oauth-config.json');
+// Local user store (gitignored). Override with USERS_FILE.
+const USERS_FILE = process.env.USERS_FILE || path.join(__dirname, '../../data/users.json');
+
+// Google OAuth credentials come from the environment, never from a file in the repo.
+// The Google strategy is registered only when both GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET are set.
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID || '';
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
+const GOOGLE_CALLBACK_URL = process.env.GOOGLE_CALLBACK_URL || 'http://localhost:3001/api/auth/google/callback';
 
 async function readUsers() {
   try {
@@ -64,10 +70,12 @@ function configurePassport(passport) {
     }
   }));
 
-  passport.use(new GoogleStrategy({
-    clientID: GOOGLE_CONFIG.web.client_id,
-    clientSecret: GOOGLE_CONFIG.web.client_secret,
-    callbackURL: GOOGLE_CONFIG.web.redirect_uris[0]
+  if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+    console.warn('[auth] GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET not set: Google sign-in is disabled.');
+  } else passport.use(new GoogleStrategy({
+    clientID: GOOGLE_CLIENT_ID,
+    clientSecret: GOOGLE_CLIENT_SECRET,
+    callbackURL: GOOGLE_CALLBACK_URL
   }, async (accessToken, refreshToken, profile, done) => {
     try {
       let user = await findUserByEmail(profile.emails[0].value);
