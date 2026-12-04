@@ -19,6 +19,9 @@ function registry() {
   return { app, emitter, core };
 }
 
+let prefixSeq = 0;
+const uniquePrefix = () => `ct${++prefixSeq}`;
+
 const window = () => ({ from: new Date(Date.now() - 3600_000).toISOString(), to: new Date(Date.now() + 3600_000).toISOString() });
 
 async function serve(app) {
@@ -57,7 +60,7 @@ test('core totals reconcile with the stored records and the summary', async () =
 
 test('the registry is used when no measuring service is passed', async () => {
   const { app, emitter } = registry();
-  const an = await analytics.mount(app, emitter, core, { dataService: memoryDataService() });
+  const an = await analytics.mount(app, emitter, core, { containerPrefix: uniquePrefix(), dataService: memoryDataService() });
   assert.equal(an.metrics.enabled, true);
   assert.equal(an.metrics.provider, 'default');
   await an.shutdown();
@@ -113,6 +116,83 @@ test('a failing metrics service does not lose events', async () => {
     assert.ok(failures.length >= 1, 'the failure is emitted');
   } finally {
     await an.shutdown();
+    await srv.close();
+  }
+});
+
+test('the core daily series reconciles with the stored daily counts for events recorded now', async () => {
+  const { app, emitter } = registry();
+  const an = await analytics.mount(app, emitter, core, { containerPrefix: uniquePrefix(), dataService: memoryDataService() });
+  const srv = await serve(app);
+  try {
+    await fetch(`${srv.base}/analytics/api/v1/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ events: [{ name: 'a' }, { name: 'b' }, { name: 'a' }] }) });
+    const w = window();
+    const summary = await (await fetch(`${srv.base}/analytics/api/v1/summary?from=${w.from}&to=${w.to}`)).json();
+    const series = await (await fetch(`${srv.base}/analytics/api/v1/series?from=${w.from}&to=${w.to}`)).json();
+
+    assert.equal(series.source, 'nooblyjs-core measuring');
+    assert.equal(series.supported, true);
+    assert.equal(series.bucket, 'day');
+    const coreTotal = series.buckets.reduce((n, b) => n + b.count, 0);
+    assert.equal(coreTotal, summary.total, 'core series total equals the stored total');
+    assert.deepEqual(series.buckets.map((b) => [b.start.slice(0, 10), b.count]), summary.byDay.map((d) => [d.day, d.count]));
+  } finally {
+    await an.shutdown();
+    await srv.close();
+  }
+});
+
+test('the series accepts bucket=hour and rejects unknown buckets', async () => {
+  const { app, emitter } = registry();
+  const an = await analytics.mount(app, emitter, core, { containerPrefix: uniquePrefix(), dataService: memoryDataService() });
+  const srv = await serve(app);
+  try {
+    await fetch(`${srv.base}/analytics/api/v1/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name: 'x' }) });
+    const w = window();
+    const hourly = await (await fetch(`${srv.base}/analytics/api/v1/series?from=${w.from}&to=${w.to}&bucket=hour`)).json();
+    assert.equal(hourly.bucket, 'hour');
+    assert.equal(hourly.buckets.reduce((n, b) => n + b.count, 0), 1);
+    const bad = await fetch(`${srv.base}/analytics/api/v1/series?from=${w.from}&to=${w.to}&bucket=week`);
+    assert.equal(bad.status, 400);
+  } finally {
+    await an.shutdown();
+    await srv.close();
+  }
+});
+
+test('series is reported as unsupported for the write-only api provider, and 404 with metrics off', async () => {
+  const remote = { increment: async () => {} };
+  const metrics = createMetrics({ measuring: remote });
+  assert.equal(metrics.series(window()).supported, false);
+
+  const { app, emitter } = registry();
+  const an = await analytics.mount(app, emitter, core, { metrics: false, dataService: memoryDataService() });
+  const srv = await serve(app);
+  try {
+    assert.equal((await fetch(`${srv.base}/analytics/api/v1/series`)).status, 404);
+  } finally {
+    await an.shutdown();
+    await srv.close();
+  }
+});
+
+test('two mounts on one registry keep separate core counters', async () => {
+  const { app, emitter } = registry();
+  const a = await analytics.mount(app, emitter, core, { containerPrefix: uniquePrefix(), dataService: memoryDataService(), basePath: '/analytics-a' });
+  const b = await analytics.mount(app, emitter, core, { containerPrefix: uniquePrefix(), dataService: memoryDataService(), basePath: '/analytics-b' });
+  const srv = await serve(app);
+  try {
+    const post = (base, body) => fetch(`${srv.base}${base}/api/v1/events`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    await post('/analytics-a', { events: [{ name: 'x' }, { name: 'x' }] });
+    await post('/analytics-b', { name: 'x' });
+    const w = window();
+    const countA = (await (await fetch(`${srv.base}/analytics-a/api/v1/metrics?from=${w.from}&to=${w.to}`)).json()).metrics.find((m) => m.name === 'analytics.events').total;
+    const countB = (await (await fetch(`${srv.base}/analytics-b/api/v1/metrics?from=${w.from}&to=${w.to}`)).json()).metrics.find((m) => m.name === 'analytics.events').total;
+    assert.equal(countA, 2);
+    assert.equal(countB, 1);
+  } finally {
+    await a.shutdown();
+    await b.shutdown();
     await srv.close();
   }
 });

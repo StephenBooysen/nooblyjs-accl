@@ -69,7 +69,10 @@ async function mount(app, eventEmitter, serviceRegistry, options = {}) {
   let measuring = null;
   if (opts.metrics) {
     if (opts.measuring) measuring = opts.measuring;
-    else if (serviceRegistry && typeof serviceRegistry.measuring === 'function') measuring = serviceRegistry.measuring(opts.measuringType);
+    else if (serviceRegistry && typeof serviceRegistry.measuring === 'function') {
+      // One measuring instance per analytics mount, so two mounts on one registry never share counters.
+      measuring = serviceRegistry.measuring(opts.measuringType, { instanceName: `analytics-${opts.containerPrefix}` });
+    }
   }
   const logger = serviceRegistry && serviceRegistry.logger ? serviceRegistry.logger('console') : null;
   const metrics = createMetrics({

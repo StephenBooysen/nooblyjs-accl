@@ -45,6 +45,9 @@ streams, and any third-party tracker.
 | AN-FR-14 | Mirror every stored event into the core measuring service: `analytics.events` and `analytics.event.<name>`, bounded by `maxMetricNames`. | Done |
 | AN-FR-15 | `GET /metrics` reads core totals for a window, and the totals reconcile with the stored records. | Done |
 | AN-FR-16 | A metrics failure never loses an event; it is emitted as `analytics.metrics.failed`. | Done |
+| AN-FR-17 | `GET /series` returns counts per day or hour from core's `series()`, and the daily buckets equal the stored daily counts for events recorded now. | Done |
+| AN-FR-18 | Each mount uses its own core measuring instance, so two mounts on one registry do not share counters. | Done |
+| AN-FR-19 | Core's open needs (durable counts, explicit timestamps, remote read-back) are tracked in core's PRD under MS-AN-03 to 06. | Tracked |
 | AN-FR-11 | Rate limiting on the write endpoint. | Planned (roadmap) |
 | AN-FR-12 | Query push-down, so reads don't load the whole container. | Planned (roadmap) |
 | AN-FR-13 | Published OpenAPI document at `{apiBase}/openapi.json`. | Planned (roadmap) |

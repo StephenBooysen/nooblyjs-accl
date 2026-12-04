@@ -17,6 +17,9 @@ Status: **0.1.0, 2026-12-04.** Requirements: [`analytics-prd.md`](analytics-prd.
 - [x] 0.4 Tests: offline tests; integration tests against the real nooblyjs-core 2.0.0 registry.
 - [x] 0.5 Core metrics: every event mirrored into the core measuring service; `GET /metrics` reconciles with the stored
   records (AN-FR-14 to 16).
+  `GET /series` gives daily and hourly counts from core, and each mount has its own core instance (AN-FR-17 to 18).
+- [ ] 0.6 Waiting on core: durable counts and explicit timestamps (core MS-AN-04, MS-AN-05). Until then, counts reset on restart and
+  a backfilled event counts on the day it was loaded.
 
 **Exit check (met):** `npm test` passes offline; the real core registry mounts, stores and shuts down.
 

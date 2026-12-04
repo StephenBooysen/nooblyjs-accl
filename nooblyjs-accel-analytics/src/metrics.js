@@ -63,6 +63,19 @@ function createMetrics({ measuring, maxNames = 200, onError = () => {} } = {}) {
       return { supported: true, metrics };
     },
 
+    /**
+     * Buckets stored events by hour or day, from core's series(). Only the default provider can answer.
+     * Returns null when metrics are off.
+     */
+    series(window, { bucket = 'day', fill = false } = {}) {
+      if (!measuring) return null;
+      if (isRemote || typeof measuring.series !== 'function') {
+        return { supported: false, reason: 'this provider cannot report series; read the remote service' };
+      }
+      const buckets = measuring.series(TOTAL, new Date(window.from), new Date(window.to), { bucket, fill });
+      return { supported: true, bucket, buckets };
+    },
+
     names: () => [...names],
   };
 }

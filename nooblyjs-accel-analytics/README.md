@@ -51,6 +51,7 @@ serviceRegistry; the host does both.
 | `GET {apiBase}/summary?from&to&event` | `x-read-key` | Totals, distinct people, counts per day and per event. Default window: the last 30 days. |
 | `GET {apiBase}/top?from&to&limit` | `x-read-key` | The most frequent event names (default 10, max 100). |
 | `GET {apiBase}/metrics?from&to` | `x-read-key` | Totals read back from the **core measuring service** (see below). 404 when metrics are off. |
+| `GET {apiBase}/series?from&to&bucket=day\|hour&fill=true` | `x-read-key` | Counts per day or hour from the **core measuring service**. 404 when metrics are off. |
 
 An event:
 
@@ -85,6 +86,12 @@ screens and work with core's `total()` and `list()`:
 the stored counts; the test suite checks this. With the `api` provider the metrics are written to the remote service
 and the local read is reported as unsupported.
 
+`GET {apiBase}/series` returns the same counts bucketed by day (or hour) from core's `series()`. For events recorded now,
+the daily buckets equal the stored daily counts. Core stamps each count with the time it is counted, not the event's own
+timestamp, so an event loaded later than it happened is counted on the day it was loaded.
+
+Each mount uses its own core measuring instance (`analytics-<containerPrefix>`), so two mounts on one registry keep separate counters.
+
 The stored records stay the source of truth. The default core provider keeps metrics in memory, so they reset on
 restart. A metrics failure is emitted as `analytics.metrics.failed` and never loses an event.
 
@@ -106,8 +113,8 @@ restart. A metrics failure is emitted as `analytics.metrics.failed` and never lo
 npm test     # node:test, offline
 ```
 
-The tests use an in-memory stand-in for the data service. The integration tests use the real nooblyjs-core 2.0.0 registry: the reconciliation of stored events with core
-totals, the registry default, `metrics:false`, the `api` provider, the overflow naming, and a failing metrics service.
+The tests use an in-memory stand-in for the data service. The integration tests use the real nooblyjs-core registry (the local 2.x): the reconciliation of stored events with core
+totals and with the daily series, two mounts keeping separate counters, the registry default, `metrics:false`, the `api` provider, the overflow naming, and a failing metrics service.
 
 ## License
 

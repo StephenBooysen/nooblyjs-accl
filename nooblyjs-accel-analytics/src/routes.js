@@ -84,6 +84,16 @@ function createRouter({ store, eventEmitter, opts, version, metrics }) {
     return res.json({ source: 'nooblyjs-core measuring', provider: metrics.provider, from: new Date(window.from).toISOString(), to: new Date(window.to).toISOString(), ...totals });
   }));
 
+  router.get('/series', requireKey('x-read-key', opts.readKey), handler(async (req, res) => {
+    const window = parseWindow(req.query);
+    if (!window.ok) return sendError(res, 400, 'invalid_window', window.message);
+    const bucket = req.query.bucket === undefined ? 'day' : String(req.query.bucket);
+    if (bucket !== 'day' && bucket !== 'hour') return sendError(res, 400, 'invalid_bucket', "bucket must be 'day' or 'hour'");
+    const series = metrics.series(window, { bucket, fill: req.query.fill === 'true' });
+    if (!series) return sendError(res, 404, 'metrics_off', 'core metrics are not connected to this accelerator');
+    return res.json({ source: 'nooblyjs-core measuring', provider: metrics.provider, from: new Date(window.from).toISOString(), to: new Date(window.to).toISOString(), ...series });
+  }));
+
   return router;
 }
 
