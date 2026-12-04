@@ -12,7 +12,7 @@ tags: ["customer-accelerator", "roadmap"]
 | **Package** | `nooblyjs-accel-customers` |
 | **Status** | v0.3.0: Phases 0–2 complete (Phase 0 with two gaps); Phase 3 is a scaffold. Checked against the code 2026-12-04. |
 | **Date** | 2026-10-02 (checked 2026-12-04) |
-| **Companion docs** | [PRD](customer-accelerator-prd.md) · [Architecture](customer-accelerator-architecture.md) |
+| **Companion docs** | [PRD](customer-accelerator-prd.md) · [Architecture](customer-accelerator-architecture.md) · [Production-readiness review](production-readiness-review.md) |
 
 ---
 
@@ -27,6 +27,8 @@ tags: ["customer-accelerator", "roadmap"]
 | **4** | v1.0 hardening | SLA, escalations, surveys, preference centre, segments, imports, dashboards, docs | 4 wks |
 | **5** | v1.x advanced | Journeys, match/merge, DSAR, A/B, macros, knowledge, CCaaS + real channel adapters | 5 wks |
 | **6** | Scale & intelligence | Core query push-down, multi-node routing, AI assist, attribution, WFM/QA hooks | ongoing |
+| **7** | Maturity and reuse | Example host, durable provider, packaging and CI for a second product (maturity review) | cross-cutting |
+| **8** | Production readiness | Production guard, real channel adapters, single writer, DSAR, rate limits, operability (gates v1.0 in production) | 4 wks |
 
 Estimates assume one to two developers. Each phase ends in a tagged release, with tests green and README/Swagger updated.
 
@@ -189,6 +191,47 @@ Added 2026-12-04 from the [maturity review](accelerator-maturity-review.md). IDs
 - [ ] X-EN-01 CI: tests on Node 22 and 24, audit, secret scan.
 - [ ] X-EN-03 LICENSE and CHANGELOG.md; semver tags.
 
+## Phase 8 — Production readiness (gates the first production deployment)
+
+Added 2026-12-04 from the [production-readiness review](production-readiness-review.md) §3.1. IDs match PRD §14.
+Phase 7 makes the package reusable. This phase makes it safe for real customers' data. Its P0 items come before the
+1.0.0 release is used in production. Do them in this order:
+
+**8a. Production shell (P0)**
+
+- [ ] CU-PR-01 Production guard: refuse console adapters, a missing tracking secret or base URL, and the memory data provider (X-PR-01).
+- [ ] CU-PR-04 Single writer: a lease for the dispatcher and scheduler, `workers: false`, and a second writer refused (X-PR-02).
+- [ ] CU-PR-06 Rate limits on every public route (X-PR-05; raises CU-EN-03).
+- [ ] CU-PR-03 Webhook replay protection: timestamp and tenant signed, a 5-minute tolerance, de-duplication by event id.
+- [ ] X-PR-03 The suite passes on MongoDB in CI, and a kill-and-restart test loses and repeats nothing (closes CU-EN-02).
+
+**8b. Real delivery and privacy (P0)**
+
+- [ ] CU-PR-02 One email adapter with native bounce and complaint webhooks, and one SMS adapter. Pulled forward from Phase 5 v1.2.
+- [ ] CU-PR-05 DSAR access export and erasure, plus retention jobs, as `privacy.export` and `privacy.erase` (X-PR-04). Pulled forward from Phase 5 v1.1; merge and unmerge stay there.
+
+**8c. Operate and scale (P1)**
+
+- [ ] CU-PR-09 Default `modules` without `support` until Phase 3 ships.
+- [ ] CU-PR-10 Express and core as peers, tests on Express 4 and 5, no imports from core's `src/`.
+- [ ] CU-PR-11 Metrics and alerts for the send pipeline and webhooks (X-PR-07).
+- [ ] CU-PR-08 Deliverability guard (complaint and bounce thresholds) and the sending-domain check.
+- [ ] CU-PR-12 Bulk import with consent evidence (brings PL-15 forward from Phase 4).
+- [ ] CU-PR-13 Self-hosted UI assets, starting with the unsubscribe page (X-PR-11).
+- [ ] CU-PR-07 Scale without loading whole containers at start, measured by the nightly load test (X-PR-12).
+- [ ] X-PR-08 Backup and restore drill. X-PR-09 Schema versions and a migration runner.
+
+**8d. Later (P2)**
+
+- [ ] CU-PR-14 Hash-chained audit with an external export.
+- [ ] CU-PR-15 Optional field-level PII encryption.
+
+**Exit check:** the test app runs with `NODE_ENV=production` on MongoDB with real email and SMS sandboxes. It refuses
+to start when any guard is unmet. With two instances running, only one sends. A replayed webhook changes nothing. A
+bounce from the real provider suppresses the address. A 429 comes back from each public route under load. An erasure
+request removes the person's PII from customers, payments and analytics (through X-PR-04) and is audited. The process
+is killed during a send run, restarted, and sends nothing twice.
+
 ## Dependencies and risks
 
 | Risk | Impact | Mitigation |
@@ -199,9 +242,16 @@ Added 2026-12-04 from the [maturity review](accelerator-maturity-review.md). IDs
 | Routing correctness under concurrency | Double offers, lost interactions | Per-queue single owner (lease), reserve-then-offer, idempotent state transitions, load tests in Phase 3 |
 | PII leakage via logs/events | Privacy breach | Remove debug emitter patch (Phase 0), redact PII in audit/event payloads, masking by default |
 | Scope creep toward full CRM/CCaaS | Delays v1.0 | Non-goals in PRD §4.2; adapters over re-implementation |
+| Production with dev defaults (console adapter, random tracking secret, memory store) | Sends that never leave, broken unsubscribe links, data lost on restart | Phase 8a production guard (CU-PR-01) refuses to start |
+| Two instances behind a load balancer | Double sends and duplicate customer numbers | Phase 8a lease (CU-PR-04) until core C2, C5 and C8 |
 
 ## Immediate next steps
 
+*Updated 2026-12-04 after the [production-readiness review](production-readiness-review.md).* For production, Phase
+8a and 8b come before Phase 3. Recommendation: ship 1.0 as customer and marketing, and the contact centre as 1.1
+(review §5, decision 4).
+
+0. Phase 8a: the production guard, the lease, rate limits and webhook replay protection. Then 8b: real adapters and DSAR.
 1. Close the two Phase 0 gaps: move the host app to `examples/host-app.js` (or record that `test/app/index.js` is the example), and add `sendSafeError` or drop it from the plan. Add CI (Node 22/24 with a coverage gate).
 2. Answer the open questions in PRD §12. Multi-tenancy priority and the `support` naming matter most.
 3. Raise the core enhancement proposals C1–C6 on `nooblyjs-core`. Their status is not recorded in this repo.

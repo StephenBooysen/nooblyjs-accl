@@ -14,6 +14,7 @@ okf_version: "0.2"
 * [Payments: steering](../../nooblyjs-accel-payments/.claude/steering/payments-steering.md) - What the payments accelerator does, for whom, scope and rules.
 * [Payments: spec](../../nooblyjs-accel-payments/.claude/steering/payments-spec.md) - How it is built: mount(), records, provider contract, API, events, UI.
 * [Payments: roadmap](../../nooblyjs-accel-payments/.claude/steering/payments-roadmap.md) - The build order, with phases and exit checks.
+* [Production-readiness review](../spec/production-readiness-review.md) - The production bar, defects found, and the `*-PR-*` enhancements for every accelerator (2026-12-04).
 * [NooblyJS Core usage guide](nooblyjs-core-usage-guide.md) - How to use the NooblyJS Core framework.
 * [UI mockups](ui/) - Reference design mockups for the Noobly Cloud screens.
 

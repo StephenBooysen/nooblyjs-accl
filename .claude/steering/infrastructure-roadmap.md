@@ -30,6 +30,9 @@ Checked against the code, the tests and the git history on 2026-12-04.
 - **Blocked on accounts, not code:** the real-cloud exit checks of phases 2, 3, 6 and 8 need a GCP sandbox project and
   an AWS sandbox account. Everything else is tested offline.
 - **Tests:** `npm test` runs 265 tests on each of Express 5 and Express 4: 261 pass and 4 skip on both, 0 fail.
+- **Production:** not ready. The [production-readiness review](../spec/production-readiness-review.md) §3.3 found the
+  adapters untested on a real cloud, Databases and Buckets in the nav with no service, no secret key rotation, no
+  patching on Debian and Rocky VMs and no alerts. Phase 10 is the production gate.
 
 The repo started from a seeded hosted app whose **loading contract we keep** (the entry point, now `mount()`, the host capabilities, the
 HostedApp description, FsStore records, the error shape, the UI module + frame, live redraw, `node:test` with a
@@ -308,6 +311,53 @@ Added 2026-12-04 from the [maturity review](../spec/accelerator-maturity-review.
 - [ ] IN-EN-07 Local runtime documented for product use (= 8.9).
 - [ ] X-EN-01 CI: tests on Node 22 and 24, audit, secret scan.
 - [x] X-EN-02 Core aligned: commerce moved from npm nooblyjs-core 1.0.0 to the local 2.0.0 (2026-12-04); customers and infrastructure already used 2.0.0.
+
+## Phase 10 — Production readiness
+
+Added 2026-12-04 from the [production-readiness review](../spec/production-readiness-review.md) §3.3. IDs match
+product §13. Phase 9 makes the package reusable. This phase makes it safe to run people's infrastructure. 10a and 10b
+gate the first production deployment. 10c gates platform hosting for outside tenants (phase 8).
+
+**10a. Proof and honesty (P0)**
+
+- [ ] IN-PR-01 Nightly real-cloud contract runs in CI with the sweeper and a spending cap; the phase 2, 3 and 6 exit checks on real accounts (raises IN-EN-05).
+- [ ] IN-PR-02 `features: { buckets, databases }` flags, off until phases 4 and 5 ship.
+- [ ] X-PR-06 The production reference host replaces `createDevLauncher()` in `../app.js` (after IN-EN-03 / 0.6b).
+
+**10b. Run it safely (P0)**
+
+- [ ] IN-PR-04 A dedicated `INFRA_SECRET_KEY` in production, a key ring, and `rotate-key`.
+- [ ] IN-PR-03 Backup and restore of `dataDir` and the key, a restore drill test, and a `dataDir` lock.
+- [ ] IN-PR-05 Automatic security updates on every image, pinned Docker and Caddy, and an *Update host* operation.
+- [ ] IN-PR-06 Alert rules and a notification channel.
+
+**10c. Before outside tenants (P0 for phase 8 in production)**
+
+- [ ] IN-PR-07 Tenant isolation: gVisor option, disk quotas, bandwidth limits, port 25 blocked, single-tenant builds, abuse signals.
+- [ ] IN-PR-08 Usage roll-up to payments' `recordUsage`, exactly once per workload, meter and hour (needs 8.5.5).
+- [ ] 8.2.8 Private names across hosts (already open above).
+
+**10d. First production quarter (P1)**
+
+- [ ] IN-PR-09 Quotas and spend alerts.
+- [ ] IN-PR-10 Live and ready health routes, and the OpenAPI document (IN-EN-04).
+- [ ] IN-PR-11 Credential rotation; workload identity federation; an AWS instance profile.
+- [ ] IN-PR-12 Ingress high availability.
+- [ ] IN-PR-13 Image scanning and SBOM at build.
+- [ ] IN-PR-14 Tenant offboarding.
+
+**10e. Later (P2)**
+
+- [ ] IN-PR-15 Host keys from console output, not trust on first use.
+- [ ] IN-PR-16 Log retention and export.
+- [ ] IN-PR-17 Rate limit on the Git hook route.
+- [ ] IN-PR-18 A store on core dataService (Postgres, core C9) for more than one control-plane instance.
+
+**Exit check:** with `NODE_ENV=production`, the production host and real GCP and AWS sandbox accounts, the nightly run
+passes and leaves nothing behind. A Debian 12 VM installs security updates on its own. Stopping a VM raises an alert
+that reaches a person within 5 minutes. `rotate-key` re-encrypts every secret, and the server starts with the new key.
+A `dataDir` restored from last night's backup opens every secret, and its operations resume. A second process on the
+same `dataDir` refuses to start. Databases and Buckets don't appear while their flags are off.
 
 ## Designs still needed
 

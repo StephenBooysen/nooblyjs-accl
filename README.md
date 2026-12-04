@@ -11,6 +11,10 @@ Status as of 2026-12-04; each package's roadmap has the detail.
 | `nooblyjs-accel-commerce` | `nooblyjs-apps-commerce` 1.0.0 | Example e-commerce, warehouse and delivery app | Application, not an accelerator; no roadmap here | [README](nooblyjs-accel-commerce/README.md) |
 | `nooblyjs-accel-analytics` | `nooblyjs-accel-analytics` 0.1.0 | Product analytics: record events, summarise by day and by event, privacy filtering | 0.1.0 built; 23 tests; PRD and roadmap in `.claude/steering/` | [`analytics-roadmap.md`](nooblyjs-accel-analytics/.claude/steering/analytics-roadmap.md) |
 
+**Production readiness (2026-12-04):** none of the accelerators is production ready yet. The
+[production-readiness review](.claude/spec/production-readiness-review.md) measures each one against nine gates, lists
+two payments webhook defects to fix first, and adds a production phase (IDs `*-PR-*`) to every roadmap.
+
 To build an application that uses core and these accelerators (for example a blog with readers, memberships and
 analytics), read [`BUILDING-APPS.md`](BUILDING-APPS.md).
 
@@ -44,8 +48,11 @@ one can also be installed on its own (`npm test` inside its folder).
   `npm test`, `npm start` and the other scripts.
 - Root `app.js` defines `patchEmitter` but never calls it, and imports the infrastructure package by the wrong path.
 - The root `package.json` requires `passport` without declaring it.
-- `nooblyjs-accel-analytics` has no source, and its scripts reference a missing `app.js`.
 - The customers package has no CI configuration.
+- Payments: a webhook stored but not yet processed when the process stops is never processed, and a webhook that fails
+  processing is never retried (PY-PR-01, PY-PR-02).
+- Payments and analytics fall back to the in-memory store with `NODE_ENV=production`, and customers has no production
+  checks at all (X-PR-01).
 
 ## Tests
 

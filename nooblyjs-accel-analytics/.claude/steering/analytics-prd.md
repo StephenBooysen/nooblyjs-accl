@@ -33,7 +33,7 @@ streams, and any third-party tracker.
 | ID | Requirement | Status |
 | --- | --- | --- |
 | AN-FR-01 | `mount(app, eventEmitter, serviceRegistry, options)` and an idempotent `shutdown()`, with option checks before mounting. | Done |
-| AN-FR-02 | Record one event, an array, or a batch of up to 500 events, all or nothing. | Done |
+| AN-FR-02 | Record one event, an array, or a batch of up to 500 events, all or nothing. | Partial: validation is all or nothing, but storage writes one event at a time, so a failure part-way through stores part of the batch and a retry duplicates it (AN-PR-01). Corrected 2026-12-04. |
 | AN-FR-03 | Validate names, ids, timestamps and property size; reject future timestamps beyond 24 hours. | Done |
 | AN-FR-04 | Remove sensitive properties at any depth before storage, and report the removed key paths to the sender. | Done |
 | AN-FR-05 | Summary by window: total, distinct people, counts per day and per event; optional single-event filter. | Done |
@@ -67,8 +67,28 @@ streams, and any third-party tracker.
 - A host can mount the package and record and read events against the real core registry.
 - Core totals equal the stored counts for the same window, overall and per event name (covered by tests).
 
-## 7. Open questions
+## 7. Production readiness requirements (2026-12-04)
+
+From the [production-readiness review](../../../.claude/spec/production-readiness-review.md) §3.4, which has the
+evidence. Tracked in the roadmap's Phase 1. **P0** blocks the first production deployment, **P1** is needed within the
+first production quarter, **P2** improves operation.
+
+| ID | Pri | Requirement |
+| --- | :-: | --- |
+| AN-PR-01 | P0 | Idempotent writes: each event has a `messageId` (sent by the client, or a server hash of name, user, timestamp and properties) and is stored under it, so a retried batch stores nothing twice. |
+| AN-PR-02 | P0 | With `NODE_ENV=production`, `mount()` refuses the `memory` data provider unless `allowEphemeral` is set (monorepo X-PR-01). |
+| AN-PR-03 | P0 | Property values are scanned for email addresses, phone numbers, card numbers (Luhn) and national id numbers, which are dropped and reported like sensitive keys. An email-like `userId` is refused, and `userId` can be stored as a keyed hash. |
+| AN-PR-04 | P0 | Retention (a configured age) and delete-by-user, exposed as `privacy.export` and `privacy.erase` (monorepo X-PR-04). Answers §8 question 3. |
+| AN-PR-05 | P0 | `summary` and `top` read per-day roll-ups (event × day counts and distinct users per day) written at ingest, not the raw container. Replaces AN-FR-12's dependence on core query push-down. |
+| AN-PR-06 | P0 | Rate limits on `POST /events` per write key and per IP, answering 429 with `Retry-After` (AN-FR-11, raised to P0). |
+| AN-PR-07 | P1 | A consent hook, `options.consent(userId) → boolean`, drops events for people who opted out, with an adapter for the customers accelerator's consent ledger (purpose `analytics`). |
+| AN-PR-08 | P1 | Several named write and read keys can be active at once, so a key can be rotated without downtime. |
+| AN-PR-09 | P1 | `/metrics` and `/series` are correct after a restart: counters are rebuilt from the roll-ups at start until core's durable measuring (C10, MS-AN-04 and 05) lands. |
+| AN-PR-10 | P2 | A `tz` parameter for daily buckets. |
+| AN-PR-11 | P2 | `/health/ready` checks the data service (X-PR-07). |
+
+## 8. Open questions
 
 1. Which dashboard, if any, consumes the summary endpoints first?
 2. Should events from one `userId` be linkable to the customers accelerator's customer ids? (Would need a shared id rule.)
-3. Retention: how long should events be kept, and who deletes them on request? (Ties to the customers DSAR work.)
+3. Retention: how long should events be kept, and who deletes them on request? (Ties to the customers DSAR work. AN-PR-04 builds the mechanism; the default age is still to decide.)

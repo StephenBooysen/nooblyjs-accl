@@ -26,6 +26,10 @@ NooblyJS Cloud's Phase 7 runs on it.
 Checked 2026-12-04: `npm test` passes on Express 5 and Express 4 (28 pass, 1 skipped: the Stripe sandbox contract test,
 which needs `RUN_STRIPE_TESTS=1`). No tenancy code exists yet (`tenantId` is not in `src/`), so 5.1 is not started.
 
+**Production (2026-12-04):** the [production-readiness review](../../../.claude/spec/production-readiness-review.md)
+found two webhook defects: an unprocessed webhook is lost on a restart, and a failed one is never retried. Fix them
+before anything else (Phase 8a, PY-PR-01 and 02). Phase 8 is the production gate; 4.2 reconciliation moves into it.
+
 ## Where we start (2026-11-19)
 
 `nooblyjs-accel-payments/` is an empty folder in the accelerators monorepo. The shape to copy is
@@ -127,3 +131,48 @@ Added 2026-12-04 from the [maturity review](../../../.claude/spec/accelerator-ma
 - [ ] PY-EN-05 Paystack adapter (= 4.1).
 - [ ] PY-EN-06 Dunning emails through the customers accelerator, worked example.
 - [ ] X-EN-01 CI: tests on Node 22 and 24, audit, secret scan.
+
+## Phase 8 — Production readiness
+
+Added 2026-12-04 from the [production-readiness review](../../../.claude/spec/production-readiness-review.md) §3.2.
+IDs match steering §12. Phases 0–5 build the product. This phase makes it safe to take real money: its P0 items gate
+the first production deployment, together with PY-EN-01 (the Phase 3 exit check) and PY-EN-02 (5.3, the security
+review).
+
+**8a. Defects (P0, first)**
+
+- [ ] PY-PR-01 Webhook recovery at start. A redelivery of an event that was stored but never processed is processed. Test: crash between storing and processing, restart, and the invoice is paid once.
+- [ ] PY-PR-02 Webhook retries with backoff, then a reconciliation issue; an operator *Replay*; the Webhooks screen shows failures as failed.
+
+**8b. Production shell (P0)**
+
+- [ ] PY-PR-03 Refuse the memory data provider in production (X-PR-01).
+- [ ] PY-PR-04 A lease for period close, dunning and numbering; a second holder refused (X-PR-02). Test: two mounts on one store issue no duplicate invoice number.
+- [ ] PY-PR-05 Card-testing defence on the hosted checkout: rate limits, an attempt cap per invoice, an alert on declines (X-PR-05).
+- [ ] PY-PR-06 Reconciliation with fees and payouts (= 4.2, extended), and the `fees` and `payouts_in_transit` ledger accounts.
+- [ ] X-PR-03 The suite passes on MongoDB in CI; a kill-and-restart test during period close repeats nothing.
+
+**8c. First production quarter (P1)**
+
+- [ ] PY-PR-13 Ledger balance checked at mount and at every close; finalising stops when it is unbalanced.
+- [ ] PY-PR-07 Dispute lifecycle with ledger postings.
+- [ ] PY-PR-08 Refund failures, cancelled PaymentIntents, failed SetupIntents.
+- [ ] PY-PR-14 Metrics and alerts (X-PR-07).
+- [ ] PY-PR-09 Usage roll-up and archive; a year-of-usage load test.
+- [ ] PY-PR-11 Trial ending notice.
+- [ ] PY-PR-10 Coupons and promotion codes (a scope addition: steering §12).
+- [ ] PY-PR-12 Privacy export and erasure with statutory retention (X-PR-04).
+- [ ] PY-PR-15 Self-hosted UI assets (X-PR-11).
+- [ ] X-PR-08 Backup and restore drill for the ledger. X-PR-09 Schema versions and migrations.
+
+**8d. Later (P2)**
+
+- [ ] PY-PR-16 `PlanPicker` and a self-service cancel flow.
+- [ ] PY-PR-17 Stripe API version policy.
+
+**Exit check:** on a Stripe sandbox with `NODE_ENV=production` and MongoDB, the accelerator refuses to start with a
+memory store or without its secrets. The process is killed between receiving and processing a
+`payment_intent.succeeded`, restarted, and the invoice is paid exactly once. A webhook that fails twice succeeds on
+retry. Two instances close one period with unique, gapless invoice numbers. A burst of 50 card attempts on one
+checkout link is limited after the cap. A day's reconciliation matches the ledger to the cent, including fees and the
+payout. Every webhook replayed twice changes nothing.

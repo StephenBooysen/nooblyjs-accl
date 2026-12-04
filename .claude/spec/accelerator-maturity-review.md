@@ -28,6 +28,10 @@ Done after this review, on the owner's decisions:
 
 The scores below are as they were on 2026-12-04 before these changes.
 
+**Next:** the [production-readiness review](production-readiness-review.md) takes the same packages from *reusable* to
+*production ready*. It raises CU-EN-02, CU-EN-03, IN-EN-05, PY-EN-01 and PY-EN-02 to P0 for production, and adds the
+`*-PR-*` enhancements to every PRD and roadmap.
+
 ## 1. Scores
 
 Scale: 1 = missing, 2 = weak, 3 = usable internally, 4 = ready for a second product, 5 = production-grade.

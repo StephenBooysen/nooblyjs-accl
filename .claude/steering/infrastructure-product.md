@@ -349,3 +349,34 @@ The enhancements that make it reusable by another product, by ID (tracked in roa
 - **IN-EN-05 (P1)** Real-account runs for the GCP and AWS adapters (roadmap 2.8–2.10 and the exit checks).
 - **IN-EN-06 (P2)** A bucket service (phase 4), if a product needs storage through the accelerator.
 - **IN-EN-07 (P2)** Document the local runtime (8.9) as the way to run one product's services on its own servers.
+
+## 13. Production readiness requirements (2026-12-04)
+
+From the [production-readiness review](../../.claude/spec/production-readiness-review.md) §3.3, which has the
+evidence. §12's items are about reuse. These are about running people's real infrastructure, and other companies'
+code, in production. They are tracked in roadmap Phase 10. **P0** blocks the first production deployment, **P1** is
+needed within the first production quarter, **P2** improves operation. IN-EN-05 (real-cloud runs) is raised to P0.
+
+| ID | Pri | Requirement |
+| --- | :-: | --- |
+| IN-PR-01 | P0 | The contract suite runs nightly in CI against a GCP sandbox project and an AWS sandbox account (`INFRA_CLOUD_TESTS=gcp,aws`), with the leftover sweeper and a spending cap. Phases 2, 3 and 6 pass their exit checks on real accounts before production. |
+| IN-PR-02 | P0 | `features: { buckets, databases }` flags, off until phases 4 and 5 ship. The nav, the Overview totals and the create tiles show only what is built. |
+| IN-PR-03 | P0 | Control-plane recovery: a documented backup of `dataDir` and of the secret key, held apart; a restore drill test; and a lock so a second process on the same `dataDir` refuses to start. |
+| IN-PR-04 | P0 | Production requires a dedicated `INFRA_SECRET_KEY`, with no fallback to `SESSION_SECRET` or `SETTINGS_SECRET`. A key ring with key ids, and a `rotate-key` command that re-encrypts every secret. |
+| IN-PR-05 | P0 | Every VM image gets automatic security updates (`unattended-upgrades` or `dnf-automatic`) with a reboot window for kernel updates. Docker and Caddy versions are pinned, with an *Update host* operation, and MongoDB minor updates are an operation (§4 promises Noobly Cloud patches MongoDB). |
+| IN-PR-06 | P0 | Alerts for: VM not running, disk above 90%, certificate failing or within 14 days of expiry, deploy failed, account needing attention, backup missed, agent offline. Raised as events and sent through a notification channel (email through the customers accelerator, or a webhook), de-duplicated. |
+| IN-PR-07 | P0 | *Before platform hosting takes outside tenants:* tenant isolation beyond container flags: an optional gVisor runtime for untrusted code, per-tenant disk quotas, bandwidth limits, outbound port 25 blocked, single-tenant ephemeral builder runs with no shared build cache, and abuse signals. |
+| IN-PR-08 | P0 | *For platform billing:* the hourly usage roll-up (8.5.5) posts to the payments accelerator's `recordUsage` with an idempotency key per workload, meter and hour, so every hour is billed exactly once. |
+| IN-PR-09 | P1 | Cost guardrails: per-account quotas (most VMs, highest monthly estimate) enforced at create, and alerts on estimated spend. |
+| IN-PR-10 | P1 | `GET /api/v1/health/live` and `/ready` (store, key check, job heartbeat, queue), and the OpenAPI document (IN-EN-04). |
+| IN-PR-11 | P1 | Rotation for the control SSH key, agent credentials and webhook secrets. GCP workload identity federation, and an AWS instance profile when the control plane runs in AWS. |
+| IN-PR-12 | P1 | Ingress high availability: two ingress VMs per region, with failover of the static address or a cloud load balancer. |
+| IN-PR-13 | P1 | Image scanning (Trivy or Grype) and an SBOM for every build, with a policy that blocks critical findings in base images. |
+| IN-PR-14 | P1 | `platform.deleteTenant()` removes a tenant's workloads, databases, key value stores, images, logs and secrets, reports what it removed, and is audited. |
+| IN-PR-15 | P2 | The VM's SSH host key is read from the cloud's console output before the first connection, so it is never trusted on first use. |
+| IN-PR-16 | P2 | A log retention period per tenant, and log export to a bucket. |
+| IN-PR-17 | P2 | A rate limit on `hooks/git/:app` (X-PR-05). |
+| IN-PR-18 | P2 | A store on core `dataService` (Postgres through core C9) as an alternative to FsStore, so the control plane can run as more than one instance. |
+
+The monorepo items X-PR-01 to X-PR-14 apply here too, in particular the production reference host (X-PR-06), which
+replaces the dev launcher in `../app.js`.

@@ -129,3 +129,38 @@ the roadmap's Phase 7):
 - **PY-EN-04 (P1)** Tenancy mode (`tenantId`), designed together with CU-EN-05 in the customers accelerator.
 - **PY-EN-05 (P2)** Paystack adapter (Phase 4.1) for ZAR accounts.
 - **PY-EN-06 (P2)** A worked example of dunning emails through the customers accelerator.
+
+## 12. Production readiness requirements (2026-12-04)
+
+From the [production-readiness review](../../../.claude/spec/production-readiness-review.md) §3.2, which has the
+evidence. §11's items are about reuse. These are about taking real money. They are tracked in the roadmap's Phase 8.
+**P0** blocks the first production deployment, **P1** is needed within the first production quarter, **P2** improves
+operation. PY-EN-01 (the Stripe sandbox exit check) and PY-EN-02 (the security review) are P0 for production too.
+
+**Two defects come first.** (1) A webhook stored but not yet processed when the process stops is never processed, and
+Stripe's retry is answered as a duplicate. A lost `payment_intent.succeeded` leaves the invoice open, and dunning
+charges the card again. (2) A webhook whose processing fails is never retried, and the operator UI shows it as
+processed.
+
+| ID | Pri | Requirement |
+| --- | :-: | --- |
+| PY-PR-01 | P0 | Webhook recovery: at start, process every stored webhook whose `processedAt` is null. A delivery whose stored record was never processed is processed, not answered `duplicate: true`. |
+| PY-PR-02 | P0 | Webhook retries: failed processing retries with backoff (1 min, 5 min, 30 min, 2 h, 12 h), then opens a reconciliation issue. Operators can *Replay* an event. The Webhooks screen shows failures as failed. |
+| PY-PR-03 | P0 | With `NODE_ENV=production`, `mount()` refuses the `memory` data provider unless `allowEphemeral` is set (monorepo X-PR-01). |
+| PY-PR-04 | P0 | One process owns the books: period close, dunning and invoice numbering run under a lease, and a second holder is refused (X-PR-02). Invoice and credit-note numbers stay unique and gapless across restarts and instances. |
+| PY-PR-05 | P0 | Card-testing defence on the hosted checkout: rate limits per token and per IP on `setup` and `pay`, a cap on attempts per invoice, and an alert on a spike in declines. Stripe Radar rules are documented. |
+| PY-PR-06 | P0 | Daily reconciliation (roadmap 4.2) is part of v1.0. It covers provider fees and payouts, with `fees` and `payouts_in_transit` ledger accounts, so the ledger agrees with the bank, not only with the provider. |
+| PY-PR-07 | P1 | Disputes have a lifecycle: created, updated, closed, funds withdrawn and reinstated. Each posts to the ledger (the withdrawal, the fee, any reinstatement), surfaces the evidence due date, and flags the account. |
+| PY-PR-08 | P1 | Also handle `refund.updated` / `charge.refund.updated` (a refund that fails later), `payment_intent.canceled` and `setup_intent.setup_failed`. |
+| PY-PR-09 | P1 | Usage is rolled up per account, meter and period at close, and raw events are archived, so memory stays bounded. A year of hourly usage across 1,000 accounts passes a load test. |
+| PY-PR-10 | P1 | Discounts: coupons (percent or amount; once, for N periods, or for ever) and promotion codes on subscriptions and invoices, posted to a `discounts` ledger account. **This extends §4's v1 scope.** |
+| PY-PR-11 | P1 | Trial ending: a `pay.subscription.trial_will_end` event and email 3 days before a trial ends, with a prompt to add a card when there is no default method. |
+| PY-PR-12 | P1 | Privacy: `privacy.export(account)`. `privacy.erase` anonymises the people's details on the account but keeps invoices, credit notes and the ledger for the statutory period (South Africa: 5 years) (X-PR-04). |
+| PY-PR-13 | P1 | The ledger balance is checked at mount and at every close. `pay.ledger.unbalanced` raises an alert, and finalising invoices stops until the ledger balances. |
+| PY-PR-14 | P1 | Metrics and alerts: charges by outcome and decline code, dunning queue size, webhook lag and failures, open reconciliation issues (X-PR-07). |
+| PY-PR-15 | P1 | Bootstrap and the icons are served by the package, not a CDN, on the operator UI and the hosted checkout (X-PR-11). |
+| PY-PR-16 | P2 | A `PlanPicker` component for self-service plan changes (with a proration preview) and a cancel flow that records a reason. |
+| PY-PR-17 | P2 | A Stripe API version policy: the pin, a contract run on a new version before moving, and the webhook endpoint's version kept in step. |
+
+The monorepo items X-PR-01 to X-PR-14 apply here too, in particular backups with a restore drill (X-PR-08: the ledger
+can't be rebuilt from anything else) and schema migrations (X-PR-09).

@@ -12,7 +12,7 @@ tags: ["customer-accelerator", "prd"]
 | **Package** | `nooblyjs-accel-customers` |
 | **Status** | Draft v0.1 |
 | **Date** | 2026-10-02 |
-| **Companion docs** | [Architecture](customer-accelerator-architecture.md) · [Build Roadmap](customer-accelerator-roadmap.md) |
+| **Companion docs** | [Architecture](customer-accelerator-architecture.md) · [Build Roadmap](customer-accelerator-roadmap.md) · [Production-readiness review](production-readiness-review.md) |
 
 ---
 
@@ -222,7 +222,7 @@ Full field-level definitions are in the [Architecture document §5](customer-acc
 | **Compliance** | GDPR, POPIA, CCPA/CPRA (DSAR, consent); CAN-SPAM / PECR / CASL (unsubscribe, sender identity); TCPA (SMS/voice consent, quiet hours); RFC 8058 one-click unsubscribe; Gmail/Yahoo bulk-sender rules |
 | **Observability** | Structured logs via core logger. Metrics via core `measuring`. Every event has a `correlationId` |
 | **Quality** | Jest unit tests ≥ 80% line coverage on domain services. Contract tests for REST. Playwright smoke for admin UIs |
-| **Compatibility** | Node ≥ 18, CommonJS, `nooblyjs-core` ≥ 1.0.10, Express 4/5 |
+| **Compatibility** | Node ≥ 22, CommonJS, `nooblyjs-core` ^2.0.0 (peer), Express 4/5 (peer, tested on both: CU-PR-10). *Corrected 2026-12-04; was Node ≥ 18 and core ≥ 1.0.10.* |
 
 ## 10. Success metrics
 
@@ -259,3 +259,33 @@ accelerator, by ID (tracked in the roadmap's Phase 7):
 - **CU-EN-05 (P1)** Decide multi-tenancy (§12 question 2). Payments plans a `tenantId` mode, so the two should share one design.
 - **CU-EN-06 (P1)** Test the PII masking in the schema layer and the open-redirect guard in tracking. Neither was verified in detail.
 - **CU-EN-07 (P2)** A `package.json` `exports` map so hosts can import `components/*`, as payments does.
+
+## 14. Production readiness requirements (2026-12-04)
+
+From the [production-readiness review](production-readiness-review.md) §3.1, which has the evidence for each item.
+§13's items are about reuse. These are about running real customers' data in production. They are tracked in the
+roadmap's Phase 8.
+
+Priority here: **P0** blocks the first production deployment, **P1** is needed within the first production quarter,
+**P2** improves operation.
+
+| ID | Pri | Requirement |
+|---|---|---|
+| CU-PR-01 | P0 | With `NODE_ENV=production`, `mount()` refuses the console adapter on any enabled channel, a missing `marketing.tracking.signingSecret` or `tracking.baseUrl`, and the memory data provider, unless an explicit `allow…InProduction` option is set. Unsubscribe links must keep working after a restart (CAN-SPAM requires 30 days). |
+| CU-PR-02 | P0 | v1.0 ships one email adapter with native bounce and complaint webhooks (SES or SendGrid, §12 Q4) and one SMS adapter (Twilio). This brings forward part of MK-1, which was P2, so that MK-9 automatic suppression works on a real provider. |
+| CU-PR-03 | P0 | Webhooks sign a timestamp and the tenant, are refused outside a 5-minute tolerance, and are de-duplicated by the provider's event id. |
+| CU-PR-04 | P0 | Only one process runs the dispatcher and scheduler (a lease), and web-only instances set `workers: false`. Until core offers conditional writes and atomic counters (C2, C5), a second writer is refused. |
+| CU-PR-05 | P0 | DSAR access export and erasure (CU-17, without merge) are in v1.0. They are exposed as `privacy.export` and `privacy.erase`, the monorepo's shared privacy contract (X-PR-04), and the DSAR workflow calls the same contract on payments and analytics. Retention periods apply to rendered communication bodies and engagement events. |
+| CU-PR-06 | P0 | Rate limits on every public route: tracking, unsubscribe, webhooks, transactional and support intake. CU-EN-03 is raised to P0 for production. |
+| CU-PR-07 | P1 | The §9 scale targets are met without loading whole containers at start. That means core query push-down and indexes (C3, C4) or durable indexes, plus archiving of old communications. A nightly load test measures them. |
+| CU-PR-08 | P1 | A deliverability guard pauses a message and alerts when complaints reach 0.3% or hard bounces reach 5%. Channel configuration checks that the sending domain has SPF, DKIM and DMARC. |
+| CU-PR-09 | P1 | `modules` defaults to `['customer', 'marketing']`, and production refuses `support` while it is a scaffold. |
+| CU-PR-10 | P1 | Express and `nooblyjs-core` are peers (`^4.18 \|\| ^5` and `^2.0.0`), the suite runs on both Express majors, and only core's public exports are imported. |
+| CU-PR-11 | P1 | Metrics through core `measuring`: sent, failed and skipped by reason, adapter latency, dispatcher lag and webhook failures. Alerts on the failure counts. |
+| CU-PR-12 | P1 | Bulk import (PL-15) is in v1.0, and imported consent must carry evidence (source, date, lawful basis). |
+| CU-PR-13 | P1 | Bootstrap and the icons are served from `{basePath}/_cx`, not a CDN, starting with the public unsubscribe page. |
+| CU-PR-14 | P2 | Audit entries are hash-chained and can be exported to an external sink. |
+| CU-PR-15 | P2 | Optional field-level encryption of PII at rest, with a key from the host. |
+
+The monorepo items (X-PR-01 to X-PR-14) apply here too, in particular durable storage proven in CI (X-PR-03), backup
+and restore drills (X-PR-08) and schema migrations (X-PR-09).
