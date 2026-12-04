@@ -1,23 +1,27 @@
 {
-  "name": "nooblyjs-accelerator-analytics",
-  "version": "1.0.0",
-  "description": "This repository allows for tooling relating to analytics that can be used in applications",
-  "type": "commonjs",
+  "name": "nooblyjs-accel-analytics",
+  "version": "0.1.0",
+  "description": "Product analytics for NooblyJS applications: record events, summarise them by day and by event name, with privacy filtering and no third-party trackers.",
+  "license": "GPL-3.0-only",
   "main": "index.js",
+  "files": [
+    "index.js",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
-    "start": "node app.js",
-    "dev": "nodemon --watch src app.js",
-    "build": "npm install",
-    "clean": "rimraf coverage node_modules",
-    "test": "jest --passWithNoTests",
-    "coverage": "jest --passWithNoTests --coverage"
+    "test": "node --test --test-timeout=60000 \"test/**/*.test.js\""
+  },
+  "peerDependencies": {
+    "express": "^4.18.0 || ^5.0.0",
+    "nooblyjs-core": "^2.0.0"
   },
   "devDependencies": {
-    "jest": "^30.5.2",
-    "nodemon": "^3.1.10",
-    "rimraf": "^6.0.1"
-  },
-  "jest": {
-    "testEnvironment": "node"
+    "express": "^5.1.0",
+    "nooblyjs-core": "file:../../nooblyjs-core"
   }
 }
