@@ -11,6 +11,9 @@ Status as of 2026-12-04; each package's roadmap has the detail.
 | `nooblyjs-accel-commerce` | `nooblyjs-apps-commerce` 1.0.0 | Example e-commerce, warehouse and delivery app | Application, not an accelerator; no roadmap here | [README](nooblyjs-accel-commerce/README.md) |
 | `nooblyjs-accel-analytics` | `nooblyjs-accel-analytics` 0.1.0 | Product analytics: record events, summarise by day and by event, privacy filtering | 0.1.0 built; 23 tests; PRD and roadmap in `.claude/steering/` | [`analytics-roadmap.md`](nooblyjs-accel-analytics/.claude/steering/analytics-roadmap.md) |
 
+To build an application that uses core and these accelerators (for example a blog with readers, memberships and
+analytics), read [`BUILDING-APPS.md`](BUILDING-APPS.md).
+
 Shared docs live in `.claude/`: the steering index is [`.claude/steering/index.md`](.claude/steering/index.md), the
 spec index is [`.claude/spec/index.md`](.claude/spec/index.md).
 
