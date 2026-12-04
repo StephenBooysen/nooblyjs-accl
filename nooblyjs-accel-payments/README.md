@@ -1,5 +1,9 @@
 # nooblyjs-accel-payments
 
+> **Status (2026-12-04):** phases 0–2 done and phase 3 built on the mock provider; the Stripe exit check (webhooks and
+> the Payment Element in a browser) is still open; Paystack and reconciliation (phase 4) are not started. See
+> `.claude/steering/payments-roadmap.md`.
+
 Charge an application's customers: billing accounts, products and prices (flat, per unit, metered, tiered, one-off),
 subscriptions, usage, invoices with tax, saved cards through a payment provider (a **mock** provider for development
 and tests, **Stripe** for real money), dunning, refunds and credit notes, all posted to a double-entry ledger. It ships

@@ -10,8 +10,8 @@ tags: ["customer-accelerator", "roadmap"]
 | | |
 |---|---|
 | **Package** | `nooblyjs-accel-customers` |
-| **Status** | Draft v0.1 |
-| **Date** | 2026-10-02 |
+| **Status** | v0.3.0: Phases 0–2 complete (Phase 0 with two gaps); Phase 3 is a scaffold. Checked against the code 2026-12-04. |
+| **Date** | 2026-10-02 (checked 2026-12-04) |
 | **Companion docs** | [PRD](customer-accelerator-prd.md) · [Architecture](customer-accelerator-architecture.md) |
 
 ---
@@ -36,26 +36,28 @@ Estimates assume one to two developers. Each phase ends in a tagged release, wit
 
 **Fix the current scaffold.** These issues were found in the repo as of `cb05aa1`:
 
-- [ ] `app.js` calls `serviceRegistry.dataServe('memory')`, which does not exist in core (`dataService`). Startup throws.
-- [ ] All three module `index.js` files default `app_path` to `'warehouse'`. Their routes default to `'delivery'` (copy-paste from accel-commerce). Views for customer, marketing and support all mount on `/applications/warehouse`.
-- [ ] Each module uses its own `DataManager` (raw `fs` JSON files in `./data`), which bypasses core `dataService`. Replace it with the repository layer.
-- [ ] `package.json`: `main` points at `app.js` (a server). Change it to `index.js` (library). Rename the package to `nooblyjs-accel-customers`. Add `files`, `engines`, and a `peerDependencies` entry on `nooblyjs-core`.
-- [ ] Hard-coded session secret `'ecommerce-secret'` and a debug `patchEmitter` that logs every event payload, which leaks PII to the console.
-- [ ] Local `src/auth` duplicates core `authservice`. Retire it and depend on the host session + core API keys.
-- [ ] `activities/keepalive.js` stubs (`console.log("Alive")`). Remove them.
+- [x] `app.js` calls `serviceRegistry.dataServe('memory')`, which does not exist in core (`dataService`). Startup throws. *(Fixed: no `dataServe(` in the code.)*
+- [x] All three module `index.js` files default `app_path` to `'warehouse'`. Their routes default to `'delivery'` (copy-paste from accel-commerce). Views for customer, marketing and support all mount on `/applications/warehouse`. *(Fixed: no `'warehouse'` default left.)*
+- [x] Each module uses its own `DataManager` (raw `fs` JSON files in `./data`), which bypasses core `dataService`. Replace it with the repository layer. *(Fixed: no `DataManager` left.)*
+- [x] `package.json`: `main` points at `app.js` (a server). Change it to `index.js` (library). Rename the package to `nooblyjs-accel-customers`. Add `files`, `engines`, and a `peerDependencies` entry on `nooblyjs-core`. *(Done: `main` is `index.js`, `files` and `engines` (node >=22) set, `nooblyjs-core` is a peer.)*
+- [x] Hard-coded session secret `'ecommerce-secret'` and a debug `patchEmitter` that logs every event payload, which leaks PII to the console. *(Both removed.)*
+- [x] Local `src/auth` duplicates core `authservice`. Retire it and depend on the host session + core API keys. *(`src/auth` is gone.)*
+- [x] `activities/keepalive.js` stubs (`console.log("Alive")`). Remove them. *(Removed.)*
 
 **Build the shared foundation:**
 
-- [ ] `index.js` → `mount(app, eventEmitter, serviceRegistry, options)` and `shutdown()`. Move `app.js` to `examples/host-app.js`.
-- [ ] `src/shared/schema`: `defineSchema()`, validation, defaults, PII masking, enum handling, OpenAPI generation.
-- [ ] `src/shared/repository`: `BaseRepository` (create/get/update/softDelete/list), `IndexManager` (secondary + unique indexes on core cache), `QueryEngine` (filter/sort/paginate DSL), `Counter` (human-readable numbers).
-- [ ] `src/shared/events`: `DomainEventBus` (EventEmitter + core `notifying` topics, standard envelope, correlation ids).
-- [ ] `src/shared/audit`: append-only `AuditService` with redacted diffs.
-- [ ] `src/shared/rbac`: roles, permissions, `requirePermission()` middleware, role resolver option.
-- [ ] `src/shared/http`: list-query parser, ETag/If-Match, error mapping to core `ClientError` / `sendSafeError`.
-- [ ] Jest setup, a mock/in-memory `ServiceRegistry` helper, and CI (Node 22/24, coverage gate).
+- [ ] `index.js` → `mount(app, eventEmitter, serviceRegistry, options)` and `shutdown()`. Move `app.js` to `examples/host-app.js`. *(`mount()` and `shutdown()` are done. Still open: there is no `examples/` folder; the host app is `test/app/index.js`.)*
+- [x] `src/shared/schema`: `defineSchema()`, validation, defaults, PII masking, enum handling, OpenAPI generation. *(Present in `src/shared/schema/` and `src/shared/http/openapi.js`. PII masking was not checked in detail on 2026-12-04.)*
+- [x] `src/shared/repository`: `BaseRepository` (create/get/update/softDelete/list), `IndexManager` (secondary + unique indexes on core cache), `QueryEngine` (filter/sort/paginate DSL), `Counter` (human-readable numbers).
+- [x] `src/shared/events`: `DomainEventBus` (EventEmitter + core `notifying` topics, standard envelope, correlation ids).
+- [x] `src/shared/audit`: append-only `AuditService` with redacted diffs.
+- [x] `src/shared/rbac`: roles, permissions, `requirePermission()` middleware, role resolver option.
+- [ ] `src/shared/http`: list-query parser, ETag/If-Match, error mapping to core `ClientError` / `sendSafeError`. *(Open: list parsing, ETag and `ClientError` are there; `sendSafeError` is not in the code.)*
+- [ ] Jest setup, a mock/in-memory `ServiceRegistry` helper, and CI (Node 22/24, coverage gate). *(Jest and the helpers in `tests/helpers/` are there. Open: no CI config in the repo.)*
 
 **Exit criteria:** `examples/host-app.js` boots. `GET /applications/customer/api/v1/health` returns OK. BaseRepository has ≥ 90% coverage. `mount()` + `shutdown()` leaves no open handles.
+
+**Status (2026-12-04):** `GET …/health` exists; `BaseRepository` coverage is 98.85%; the Jest suite passes (243 tests, open-handle detection on). Not met: `examples/host-app.js` does not exist, and CI does not exist.
 
 ---
 
@@ -63,18 +65,18 @@ Estimates assume one to two developers. Each phase ends in a tagged release, wit
 
 **PRD:** PL-1–6, PL-8, PL-10, PL-12, PL-16, CU-1–3, CU-5–8, CU-11.
 
-- [ ] Schemas and repositories: `Customer`, `Organization`, `Address`, `Phone`, `Email`, `Identity`, `ConsentRecord`, `Note`, `AuditEntry`.
-- [ ] `CustomerService`: CRUD, lifecycle/status transitions, primary contact-point management, `upsertByIdentity()`.
-- [ ] `ContactPointService`: E.164 normalisation (a small embedded country-code table, or `libphonenumber-js` as an optional dependency), email normalisation, ISO country validation, one-primary-per-type rule.
-- [ ] `IdentityService`: link and lookup by `(namespace, value)`, unique index.
-- [ ] `ConsentService`: append-only ledger, `getConsentState(customerId)`, `canContact(customerId, purpose, channel, topic)`. Phase 2's send pipeline depends on this.
-- [ ] Lookup and typeahead via a core `searching` index. `GET /customers/lookup`.
-- [ ] `TimelineService` (v1: query-time merge of notes, consent, audit; later modules register timeline providers).
-- [ ] REST routes and Swagger for all of the above. `expand` support.
-- [ ] Seed generator: 500 customers, 50 orgs, mixed contact points and consents.
-- [ ] Admin UI: customer search, customer 360 (profile, contact points, consent, timeline).
+- [x] Schemas and repositories: `Customer`, `Organization`, `Address`, `Phone`, `Email`, `Identity`, `ConsentRecord`, `Note`, `AuditEntry`.
+- [x] `CustomerService`: CRUD, lifecycle/status transitions, primary contact-point management, `upsertByIdentity()`.
+- [x] `ContactPointService`: E.164 normalisation (a small embedded country-code table, or `libphonenumber-js` as an optional dependency), email normalisation, ISO country validation, one-primary-per-type rule.
+- [x] `IdentityService`: link and lookup by `(namespace, value)`, unique index.
+- [x] `ConsentService`: append-only ledger, `getConsentState(customerId)`, `canContact(customerId, purpose, channel, topic)`. Phase 2's send pipeline depends on this.
+- [x] Lookup and typeahead via a core `searching` index. `GET /customers/lookup`.
+- [x] `TimelineService` (v1: query-time merge of notes, consent, audit; later modules register timeline providers).
+- [x] REST routes and Swagger for all of the above. `expand` support.
+- [x] Seed generator: 500 customers, 50 orgs, mixed contact points and consents.
+- [x] Admin UI: customer search, customer 360 (profile, contact points, consent, timeline).
 
-**Exit criteria:** PRD scenario 1 (commerce upsert) passes as an integration test. Swapping `providers.data` to `file` passes the same suite.
+**Exit criteria:** PRD scenario 1 (commerce upsert) passes as an integration test (`tests/scenario/commerce-upsert.test.js`, passing). Swapping `providers.data` to `file` passes the same suite: *not checked; there is no `file` provider switch in the code I read.*
 
 ---
 
@@ -82,27 +84,29 @@ Estimates assume one to two developers. Each phase ends in a tagged release, wit
 
 **PRD:** MK-1 (email, SMS), MK-2–9, MK-13, MK-7 (click/unsub/bounce).
 
-- [ ] Schemas and repositories: `Template`, `Campaign`, `Message`, `Variant` (single variant only), `Communication`, `EngagementEvent`, `TrackingLink`, `SuppressionEntry`, `ChannelConfig`, `SubscriptionTopic`.
-- [ ] `ChannelAdapter` base, plus a `console` adapter (dev) and an `smtp` adapter (`nodemailer` as an optional dependency, or a host-supplied transport).
-- [ ] Safe template renderer (Mustache subset, declared variables only, locale fallback, HTML sanitisation on save).
-- [ ] `SendPipeline`:
+- [x] Schemas and repositories: `Template`, `Campaign`, `Message`, `Variant` (single variant only), `Communication`, `EngagementEvent`, `TrackingLink`, `SuppressionEntry`, `ChannelConfig`, `SubscriptionTopic`.
+- [x] `ChannelAdapter` base, plus a `console` adapter (dev) and an `smtp` adapter (`nodemailer` as an optional dependency, or a host-supplied transport).
+- [x] Safe template renderer (Mustache subset, declared variables only, locale fallback, HTML sanitisation on save). *(Renderer present; the sanitisation and locale fallback were not checked in detail.)*
+- [x] `SendPipeline`:
   - audience resolution (explicit ids + simple rule; full segments come in Phase 4);
   - policy checks (do-not-contact, consent, suppression, frequency cap, quiet hours → defer);
   - render → dispatch through core `queue` + `working` workers;
   - throttling;
   - idempotent per `(messageId, customerId)`.
-- [ ] Scheduling of messages via core `scheduling` (at / cron / immediate). Pause and cancel.
-- [ ] `sendTransactional()` in-process API + `POST /transactional`.
-- [ ] Tracking: signed tokens, click redirect (no open redirect), open pixel, `List-Unsubscribe` + one-click unsubscribe endpoint → ConsentRecord + SuppressionEntry.
-- [ ] Generic webhook ingestion endpoint with an adapter-specific `parseWebhook()` / `verifySignature()`.
-- [ ] Customer timeline provider: communications + engagement.
-- [ ] Admin UI: templates (editor + preview), campaigns/messages (create, schedule, test send), communications log per customer.
+- [x] Scheduling of messages via core `scheduling` (at / cron / immediate). Pause and cancel.
+- [x] `sendTransactional()` in-process API + `POST /transactional`.
+- [x] Tracking: signed tokens, click redirect (no open redirect), open pixel, `List-Unsubscribe` + one-click unsubscribe endpoint → ConsentRecord + SuppressionEntry. *(The open-redirect guard was not checked in detail.)*
+- [x] Generic webhook ingestion endpoint with an adapter-specific `parseWebhook()` / `verifySignature()`.
+- [ ] Customer timeline provider: communications + engagement. *(Not checked on 2026-12-04.)*
+- [x] Admin UI: templates (editor + preview), campaigns/messages (create, schedule, test send), communications log per customer.
 
-**Exit criteria:** PRD scenarios 2 and 3 pass end-to-end with the console adapter. A property-based test proves zero sends to opted-out or suppressed recipients.
+**Exit criteria:** PRD scenarios 2 and 3 pass end-to-end with the console adapter. A property-based test proves zero sends to opted-out or suppressed recipients. *(Open: there is no property-based library in `package.json`; the scenario tests in `tests/scenario/` were not checked against this criterion.)*
 
 ---
 
 ## Phase 3 — Contact-centre MVP (v0.4.0)
+
+*Status (2026-12-04): not started. `src/support/` is a scaffold that mounts a status page only. No agent, queue, routing or interaction services exist.*
 
 **PRD:** CC-1–5, CC-7 (longest-idle, skills), CC-8–10, CC-13, CC-14, CC-22.
 
@@ -124,6 +128,8 @@ Estimates assume one to two developers. Each phase ends in a tagged release, wit
 ---
 
 ## Phase 4 — v1.0 hardening (v1.0.0)
+
+*Status (2026-12-04): not started as a whole. Quiet hours and frequency caps already run in the Phase 2 send pipeline. No surveys, imports or exports, or DSAR workflow were found.*
 
 **PRD:** CC-6, CC-7 (rr, priority), CC-11, CC-12, CC-15 (basic), CC-17, CC-19; MK-7 (all), MK-10, MK-16, MK-17; CU-4, CU-9, CU-10, CU-12, CU-13; PL-7, PL-9, PL-11, PL-13–15.
 
@@ -169,6 +175,20 @@ Estimates assume one to two developers. Each phase ends in a tagged release, wit
 
 ---
 
+## Phase 7 — Maturity and reuse (cross-cutting)
+
+Added 2026-12-04 from the [maturity review](accelerator-maturity-review.md). IDs match the PRD §13.
+
+- [ ] CU-EN-01 `examples/host-app.js` as the integration path (closes Phase 0).
+- [ ] CU-EN-02 A durable data provider passing the same suite as memory.
+- [ ] CU-EN-03 Rate limits on public routes.
+- [ ] CU-EN-04 `sendSafeError` gap closed, or the spec records `ClientError` as the only error path.
+- [ ] CU-EN-05 Multi-tenancy decided (PRD §12 Q2), shared with PY-EN-04.
+- [ ] CU-EN-06 PII masking and the tracking open-redirect guard tested.
+- [ ] CU-EN-07 `exports` map in `package.json`.
+- [ ] X-EN-01 CI: tests on Node 22 and 24, audit, secret scan.
+- [ ] X-EN-03 LICENSE and CHANGELOG.md; semver tags.
+
 ## Dependencies and risks
 
 | Risk | Impact | Mitigation |
@@ -182,6 +202,7 @@ Estimates assume one to two developers. Each phase ends in a tagged release, wit
 
 ## Immediate next steps
 
-1. Review this PRD, Architecture and Roadmap, and answer the open questions in PRD §12. Multi-tenancy priority and the `support` naming matter most.
-2. Raise the core enhancement proposals C1–C6 on `nooblyjs-core`.
-3. Start Phase 0: fix `app.js`, re-path the modules, and introduce `mount()` + BaseRepository.
+1. Close the two Phase 0 gaps: move the host app to `examples/host-app.js` (or record that `test/app/index.js` is the example), and add `sendSafeError` or drop it from the plan. Add CI (Node 22/24 with a coverage gate).
+2. Answer the open questions in PRD §12. Multi-tenancy priority and the `support` naming matter most.
+3. Raise the core enhancement proposals C1–C6 on `nooblyjs-core`. Their status is not recorded in this repo.
+4. Start Phase 3 with the business calendar and the agent presence state machine.

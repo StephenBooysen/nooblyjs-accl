@@ -19,12 +19,22 @@ Ground rules for every phase:
   screen-reader usable, and its numbers come from records (no hard-coded totals).
 - `npm test` stays green and offline. New routes get permission tests; new operation types get crash-and-recover tests.
 
-## Where we start (2026-10-20)
+## Where we are (2026-12-04)
 
-The repo holds a seeded hosted app whose **loading contract we keep** (the entry point, now `mount()`, the host capabilities, the
+Checked against the code, the tests and the git history on 2026-12-04.
+
+- **Complete:** phase 0 (except 0.6b), phase 1, phase 2 except the three real-cloud items (2.8–2.10), phase 6, phase 8.9.
+- **Built, boxes open:** 8.1–8.4 have one open item each (8.2.8, 8.3.3, 8.4.2). 8.5–8.8 are partly built on local
+  sites (see the notes under each heading); their cloud adapters are not.
+- **Not started:** phase 4 (buckets: there is no bucket service yet), phase 5 (databases on the cloud), phase 7.
+- **Blocked on accounts, not code:** the real-cloud exit checks of phases 2, 3, 6 and 8 need a GCP sandbox project and
+  an AWS sandbox account. Everything else is tested offline.
+- **Tests:** `npm test` runs 265 tests on each of Express 5 and Express 4: 261 pass and 4 skip on both, 0 fail.
+
+The repo started from a seeded hosted app whose **loading contract we keep** (the entry point, now `mount()`, the host capabilities, the
 HostedApp description, FsStore records, the error shape, the UI module + frame, live redraw, `node:test` with a
 stand-in host) and whose **domain we replace** (infrastructure designs, environments, provisioning runs, drift,
-blueprints, policies, approvals). Known gaps in the seed:
+blueprints, policies, approvals). Known gaps in the seed (all three resolved in phase 0; kept as history):
 
 - `package.json` is named `nooblyjs-ai-infrastructure` and its `start`/`seed` scripts run `server.js`, which doesn't
   exist.
@@ -46,7 +56,7 @@ Goal: the seeded contract, with this product's name, nav and empty pages, loaded
 - [x] 0.5 Express 4/5 compatibility: replace `'/{*rest}'` with the fallback middleware (§3.4); run the suite under both majors.
 - [x] 0.6 Load the accelerator from the launcher `../app.js` via its entry point (now `mount()`; using `createDevLauncher()` until the launcher builds its own host). Proven by `test/launcher.test.js` (CommonJS, Express 4, real nooblyjs-core).
 - [x] 0.6a One entry-point convention for all accelerators (architecture O8, decided 2026-11-19): `mount(app, eventEmitter, serviceRegistry, options)`, as `nooblyjs-accel-customers` and `nooblyjs-accel-payments`. `register()` is gone; events are also emitted on `eventEmitter`; the description has an idempotent `shutdown()` (`close` is the same function). Proven by `test/mount.test.js` and `test/launcher.test.js` on Express 4 and 5.
-- [ ] 0.6b Make `../app.js` runnable: ~~it calls `serviceRegistry.dataServe()`~~ (fixed: `dataService()`); the monorepo root has no `node_modules` and doesn't list `passport`, which it requires.
+- [ ] 0.6b Make `../app.js` runnable: ~~it calls `serviceRegistry.dataServe()`~~ (fixed: `dataService()`). *Checked 2026-12-04, still open:* the root `node_modules` is installed and `passport` is in it, but the root `package.json` doesn't list `passport`; `app.js` imports `nooblyjs-accelerator-infrastructure/…`, which doesn't resolve from the root (the folder is `nooblyjs-accl-infrastructure`); and `patchEmitter` is defined but never applied.
 - [x] 0.7 `infrastructure.css` skeleton: scoped, app tokens for cloud and engine badges (§11.4).
 
 **Exit check:** `npm test` green on Express 4 and 5; both `npm start` and the launcher (`../app.js`) show the five nav
@@ -111,6 +121,8 @@ from the form, sees it go Starting 1→2 of 3 → Running live, SSHes in with th
 certificate once the A record is added, and the DNS/cert pills go Waiting → Verified/Valid without a page refresh.
 
 ## Phase 4 — Buckets
+
+*Not started (2026-12-04): there is no bucket service yet. Bucket records appear only in the seed and the sync job.*
 
 Buckets come before databases: simpler cloud APIs and no private networking.
 
@@ -223,6 +235,8 @@ tick both).
 
 ### 8.5 Workload telemetry — [spec](../../nooblyjs-accl-infrastructure/.claude/specs/08.5-workload-telemetry.md)
 
+*2026-12-04:* local sites have instances, logs that survive a restart, real exit codes and one install id per folder
+(the log streaming of 8.9.9). The per-host collector for cloud hosts is not built.
 - [ ] 8.5.1 `telemetry.sh` and parser.
 - [ ] 8.5.2 Per-host collector sessions with reconnect and cursors.
 - [ ] 8.5.3 `telemetry.subscribe()`, events, short buffers, operator live log.
@@ -232,6 +246,8 @@ tick both).
 
 ### 8.6 Managed Postgres — [spec](../../nooblyjs-accl-infrastructure/.claude/specs/08.6-managed-postgres.md)
 
+*2026-12-04:* Postgres on local sites is built, one database per tenant through the agent relay
+(`src/platform/postgres-local.js`). The boxes stay open until the cloud adapters and screens land.
 - [ ] 8.6.1 Postgres engine module, contract additions, mock.
 - [ ] 8.6.2 Cloud SQL for PostgreSQL adapter.
 - [ ] 8.6.3 RDS for PostgreSQL adapter.
@@ -240,6 +256,8 @@ tick both).
 
 ### 8.7 Managed Key Value — [spec](../../nooblyjs-accl-infrastructure/.claude/specs/08.7-managed-key-value.md)
 
+*2026-12-04:* Key Value on local sites is built (`src/platform/keyvalue.js`). The boxes stay open
+until the cloud adapters and screens land.
 - [ ] 8.7.1 Records, contract, mock, operations.
 - [ ] 8.7.2 Memorystore adapter.
 - [ ] 8.7.3 ElastiCache for Valkey adapter.
@@ -248,6 +266,8 @@ tick both).
 
 ### 8.8 Static sites and CDN — [spec](../../nooblyjs-accl-infrastructure/.claude/specs/08.8-static-sites-cdn.md)
 
+*2026-12-04:* static sites are served by the platform on local sites and the mock cloud (
+`src/platform/sites.js`). The CDN adapters and custom domains are not built.
 - [ ] 8.8.1 `static` workload kind; upload with content types and cache headers.
 - [ ] 8.8.2 CDN contract and mock; atomic origin switch and rollback.
 - [ ] 8.8.3 Cloud CDN and CloudFront adapters.
@@ -274,6 +294,20 @@ Needs only 8.1, so it can come before 8.2–8.5: it is the first real runtime (L
 deploy from GitHub through a builder and the registry, serve on `*.<platformDomain>` through a rolling deploy with
 zero failed requests, stream logs and metrics to the launcher, and link a Postgres and a Key Value store reachable
 only by their own tenant; a static site serves through the CDN.
+
+## Phase 9 — Maturity and reuse
+
+Added 2026-12-04 from the [maturity review](../spec/accelerator-maturity-review.md). IDs match product §12.
+
+- [x] IN-EN-01 License: GPL-3.0-only, LICENSE file added (2026-12-04).
+- [x] IN-EN-02 `files` field: seed data, platform seed and tests kept out of the package (2026-12-04). The seed's twelve-digit numbers are byte counts and one account labelled "mock", not real account IDs.
+- [ ] IN-EN-03 Close 0.6b (the root launcher loads the package).
+- [ ] IN-EN-04 OpenAPI for `/infrastructure/api/v1`.
+- [ ] IN-EN-05 Real-account runs for GCP and AWS (= 2.8–2.10 and the exit checks).
+- [ ] IN-EN-06 Bucket service (= phase 4), if a product needs it.
+- [ ] IN-EN-07 Local runtime documented for product use (= 8.9).
+- [ ] X-EN-01 CI: tests on Node 22 and 24, audit, secret scan.
+- [x] X-EN-02 Core aligned: commerce moved from npm nooblyjs-core 1.0.0 to the local 2.0.0 (2026-12-04); customers and infrastructure already used 2.0.0.
 
 ## Designs still needed
 

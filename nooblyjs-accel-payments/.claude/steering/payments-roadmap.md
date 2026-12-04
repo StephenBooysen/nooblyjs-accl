@@ -15,10 +15,16 @@ tags: ["payments", "accelerator", "roadmap"]
 Ground rules: mock provider first; `npm test` offline on Express 4 and 5; every money-moving route has an idempotency
 replay test; no card data anywhere in records, logs or test output.
 
-## Where we are (2026-11-23)
+## Where we are (2026-12-04)
 
-Phases 0–2 are done. Phase 3 is done on the mock provider (with the operator UI and hosted checkout of the mock-ups in
-`ui/`); its exit check needs a Stripe sandbox. NooblyJS Cloud's Phase 7 runs on it.
+Phases 0–2 are done. Phase 3 is built (its boxes are ticked): the mock provider, the operator UI and the hosted checkout
+match the mock-ups in `ui/`, and the Stripe adapter passed a sandbox run on 2026-11-23 for the provider calls. **Phase 3's
+exit check is still open**: it needs `STRIPE_WEBHOOK_SECRET` (a Stripe webhook endpoint or `stripe listen`) and a
+browser run of the Payment Element. Phase 4 has one box done (4.4); Paystack (4.1) is not started.
+NooblyJS Cloud's Phase 7 runs on it.
+
+Checked 2026-12-04: `npm test` passes on Express 5 and Express 4 (28 pass, 1 skipped: the Stripe sandbox contract test,
+which needs `RUN_STRIPE_TESTS=1`). No tenancy code exists yet (`tenantId` is not in `src/`), so 5.1 is not started.
 
 ## Where we start (2026-11-19)
 
@@ -109,3 +115,15 @@ on the provider's dashboard; MRR and aging match the seeded data.
 - [ ] 6.3 Quotes and annual prepay contracts.
 - [ ] 6.4 Revenue recognition schedules.
 - [ ] 6.5 Multi-currency per account.
+
+## Phase 7 — Maturity and reuse
+
+Added 2026-12-04 from the [maturity review](../../../.claude/spec/accelerator-maturity-review.md). IDs match steering §11.
+
+- [ ] PY-EN-01 Phase 3 exit check against a Stripe sandbox (webhooks and Payment Element). *(Also Phase 3's open exit check.)*
+- [ ] PY-EN-02 Security review (= 5.3).
+- [ ] PY-EN-03 CHANGELOG and 1.0.0 release.
+- [ ] PY-EN-04 Tenancy mode, designed with CU-EN-05 (= 5.1).
+- [ ] PY-EN-05 Paystack adapter (= 4.1).
+- [ ] PY-EN-06 Dunning emails through the customers accelerator, worked example.
+- [ ] X-EN-01 CI: tests on Node 22 and 24, audit, secret scan.

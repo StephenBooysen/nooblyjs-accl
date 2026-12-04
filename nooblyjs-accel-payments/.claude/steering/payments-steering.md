@@ -115,3 +115,17 @@ Resolved by the host (`auth.roleResolver`), like the customers accelerator.
   both behind the same contract; Stripe first for USD pricing, Paystack second for ZAR.
 - **O3** Who owns the plan table for NooblyJS Cloud: the payments catalogue (recommended) or the app.
 - **O4** Invoice numbering format and per-country legal requirements (South African VAT invoices need specific fields).
+
+## 11. Maturity review and reuse enhancements (2026-12-04)
+
+Scored 4/5 on tests, security, docs, packaging and the API contract, and 3/5 on completeness and operability. It is
+the closest of the accelerators to reuse. The full review is in
+[`accelerator-maturity-review.md`](../../../.claude/spec/accelerator-maturity-review.md). The enhancements, by ID (tracked in
+the roadmap's Phase 7):
+
+- **PY-EN-01 (P0)** Close the Phase 3 exit check against a Stripe sandbox (webhooks, Payment Element).
+- **PY-EN-02 (P0)** The Phase 5.3 security review of webhooks, idempotency, refunds, audit and logs, before a product adopts it.
+- **PY-EN-03 (P1)** CHANGELOG and a 1.0.0 release once PY-EN-01 and PY-EN-02 pass (today 0.1.0).
+- **PY-EN-04 (P1)** Tenancy mode (`tenantId`), designed together with CU-EN-05 in the customers accelerator.
+- **PY-EN-05 (P2)** Paystack adapter (Phase 4.1) for ZAR accounts.
+- **PY-EN-06 (P2)** A worked example of dunning emails through the customers accelerator.

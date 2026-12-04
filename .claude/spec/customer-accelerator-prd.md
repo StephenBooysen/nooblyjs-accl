@@ -245,3 +245,17 @@ Full field-level definitions are in the [Architecture document §5](customer-acc
 3. Should local `src/auth` be retired in favour of core `authservice`? (Recommended: yes.)
 4. Preferred first real channel adapters: SES + Twilio, or SendGrid + Twilio?
 5. Do we need a sales module (Lead/Opportunity) on the roadmap, or does lifecycle stage suffice?
+
+## 13. Maturity review and reuse enhancements (2026-12-04)
+
+Scored 4/5 on features, tests, docs and API contract, 3/5 on security, packaging and operability. The full review is in
+[`accelerator-maturity-review.md`](accelerator-maturity-review.md). The enhancements that let another product adopt this
+accelerator, by ID (tracked in the roadmap's Phase 7):
+
+- **CU-EN-01 (P0)** `examples/host-app.js` as the documented integration path.
+- **CU-EN-02 (P0)** A durable data provider that passes the same suite as the in-memory store. Only memory is wired today.
+- **CU-EN-03 (P1)** Rate limiting on public routes: tracking, unsubscribe, webhook, transactional and support intake.
+- **CU-EN-04 (P1)** Close the `sendSafeError` gap, or record that `ClientError` is the only error path.
+- **CU-EN-05 (P1)** Decide multi-tenancy (§12 question 2). Payments plans a `tenantId` mode, so the two should share one design.
+- **CU-EN-06 (P1)** Test the PII masking in the schema layer and the open-redirect guard in tracking. Neither was verified in detail.
+- **CU-EN-07 (P2)** A `package.json` `exports` map so hosts can import `components/*`, as payments does.

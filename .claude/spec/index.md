@@ -11,5 +11,6 @@ okf_version: "0.2"
 * [Warehouse requirements](warehouse-requirements-document.md) - Requirements for the warehouse management system.
 * [Delivery requirements](delivery-requirments-document.md) - Requirements for the delivery management system.
 * [Delivery todo list](delivery-todolist.md) - Implementation checklist for the delivery system.
+* [Accelerator maturity review](accelerator-maturity-review.md) - Scores for every accelerator, and the enhancements (by ID) that make each one reusable in products.
 * [Build prompts](plan.ecommerce.md) - Build prompts for the commerce applications.
 

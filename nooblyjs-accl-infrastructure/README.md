@@ -4,10 +4,13 @@ A NooblyJS accelerator to run your own infrastructure on **Google Cloud** and **
 Linux VMs, deploy apps from Git onto them, create databases (managed MySQL, or MongoDB on a VM) and storage buckets,
 put them on public addresses, and see what everything costs.
 
-Status: **roadmap phase 2 on the mock cloud** — nothing is created in GCP or AWS yet. Built: the Overview, cloud
-accounts, the activity log, and virtual machines (launch, stop, start, restart, delete, health, SSH keys), run as
-operations that pick up again after a restart. The GCP and AWS adapters need sandbox accounts to finish. App, database
-and bucket screens are routed placeholders until their phases. See `../.claude/steering/infrastructure-roadmap.md` for what comes next.
+Status (2026-12-04): **phases 0, 1, 6 and 8.9 are complete; phases 2 and 3 are built on the mock cloud, and their real-cloud
+checks are open.** Built: the Overview, cloud accounts and Git connections, the activity log, virtual machines (launch,
+stop, start, restart, delete, health, SSH keys, HTTPS endpoints with Caddy), apps deployed from Git (blue/green on one VM),
+and the local servers (the noobly agent on your own Ubuntu machines, with an egress firewall). Operations pick up again
+after a restart. The GCP and AWS adapters are tested against fakes; nothing has been run against a real project or
+account yet. Buckets and databases are not built; their screens are routed placeholders. Platform hosting (phase 8)
+is partly built: see `../.claude/steering/infrastructure-roadmap.md` for exactly what is done and what comes next.
 
 ## Run it on its own
 

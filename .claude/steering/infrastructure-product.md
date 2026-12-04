@@ -334,3 +334,18 @@ five VMs), `analytics` (backing up); a GitHub connection for `stevie`; buckets
   deployed app in under 10, without opening a cloud console.
 - The estimate shown before creation is within 10% of the resource's actual first full month.
 - Zero resources created by Noobly Cloud that it cannot see, and zero changes to resources it did not create.
+
+## 12. Maturity review and reuse enhancements (2026-12-04)
+
+Scored 5/5 on tests, 4/5 on docs, and 1–2/5 on packaging and the API contract. It is the deepest of the accelerators but
+is not yet publishable. The full review is in [`accelerator-maturity-review.md`](../../.claude/spec/accelerator-maturity-review.md).
+The enhancements that make it reusable by another product, by ID (tracked in roadmap Phase 9):
+
+- **IN-EN-01 (P0)** Choose a license and add a LICENSE file. The package is `UNLICENSED`, which blocks reuse.
+- **IN-EN-02 (P0)** A `files` field so the package doesn't ship the seed data, the specs or `.env.example`. Check the four
+  twelve-digit numbers in the seed (they look like cloud account IDs) and remove them if they are real.
+- **IN-EN-03 (P0)** Close roadmap item 0.6b so the root launcher loads the package.
+- **IN-EN-04 (P1)** An OpenAPI document for `/infrastructure/api/v1`, served at `openapi.json`.
+- **IN-EN-05 (P1)** Real-account runs for the GCP and AWS adapters (roadmap 2.8–2.10 and the exit checks).
+- **IN-EN-06 (P2)** A bucket service (phase 4), if a product needs storage through the accelerator.
+- **IN-EN-07 (P2)** Document the local runtime (8.9) as the way to run one product's services on its own servers.
