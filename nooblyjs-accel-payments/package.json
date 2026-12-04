@@ -36,5 +36,5 @@
     "express4": "npm:express@^4.21.2"
   },
   "author": "NooblyJS Team",
-  "license": "ISC"
+  "license": "GPL-3.0-only"
 }

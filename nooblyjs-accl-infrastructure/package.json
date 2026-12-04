@@ -2,7 +2,7 @@
   "name": "nooblyjs-accelerator-infrastructure",
   "version": "0.2.0",
   "description": "Noobly Cloud: a NooblyJS accelerator (screens and API at /infrastructure) to launch and manage Linux VMs, apps from Git, databases and buckets on GCP and AWS.",
-  "license": "UNLICENSED",
+  "license": "GPL-3.0-only",
   "private": true,
   "type": "module",
   "main": "index.js",
@@ -32,5 +32,17 @@
     "express": "^5.2.1",
     "express4": "npm:express@^4.21.2",
     "linkedom": "^0.18.13"
-  }
+  },
+  "files": [
+    "index.js",
+    "server.js",
+    "src",
+    "public",
+    "agent",
+    "README.md",
+    "LICENSE",
+    "!src/seed/data",
+    "!src/seed/platform",
+    "!src/**/*.test.js"
+  ]
 }
