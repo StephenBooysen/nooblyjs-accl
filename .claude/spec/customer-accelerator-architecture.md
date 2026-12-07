@@ -9,7 +9,7 @@ tags: ["customer-accelerator", "architecture"]
 
 | | |
 |---|---|
-| **Package** | `nooblyjs-accel-customers` |
+| **Package** | `nooblyjs-accl-customers` |
 | **Status** | Draft v0.1 |
 | **Date** | 2026-10-02 |
 | **Companion docs** | [PRD](customer-accelerator-prd.md) · [Build Roadmap](customer-accelerator-roadmap.md) |
@@ -31,8 +31,8 @@ tags: ["customer-accelerator", "architecture"]
 ```mermaid
 flowchart LR
   subgraph Host["Host NooblyJS application"]
-    HA[Host routes / other accelerators<br/>e.g. accel-commerce]
-    subgraph ACC["nooblyjs-accel-customers"]
+    HA[Host routes / other accelerators<br/>e.g. accl-commerce]
+    subgraph ACC["nooblyjs-accl-customers"]
       CU[customer module]
       MK[marketing module]
       SU[support / contact-centre module]
@@ -63,7 +63,7 @@ flowchart LR
 ## 3. Package layout (target)
 
 ```
-nooblyjs-accel-customers/
+nooblyjs-accl-customers/
 ├── index.js                         # export { mount, schemas, adapters, version }
 ├── examples/host-app.js             # replaces current app.js (demo host)
 ├── src/
@@ -107,7 +107,7 @@ nooblyjs-accel-customers/
 
 ```js
 const serviceRegistry = require('nooblyjs-core');
-const customers = require('nooblyjs-accel-customers');
+const customers = require('nooblyjs-accl-customers');
 
 serviceRegistry.initialize(app, eventEmitter, { /* core security options */ });
 
@@ -375,7 +375,7 @@ erDiagram
 | `sla` | `{ firstResponseDueAt, nextResponseDueAt, resolutionDueAt, firstRespondedAt, breaches[] }` |
 | `parentIssueId`, `relatedIssueIds[]` | problem / incident linking |
 | `interactionIds[]`, `communicationIds[]` | |
-| `externalRefs` | `{ orderId, productSku, … }` (e.g. from accel-commerce) |
+| `externalRefs` | `{ orderId, productSku, … }` (e.g. from accl-commerce) |
 | `followers[]` | |
 | `firstResolvedAt`, `resolvedAt`, `closedAt` | |
 

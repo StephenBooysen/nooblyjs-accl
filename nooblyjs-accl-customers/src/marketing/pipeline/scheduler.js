@@ -76,7 +76,7 @@ class MarketingScheduler {
             await this.messages.run(m.id, ctx);
             counts.started++;
           } catch (err) {
-            this.logger?.error?.('[accel-customers] message run failed', { messageId: m.id, error: err.message });
+            this.logger?.error?.('[accl-customers] message run failed', { messageId: m.id, error: err.message });
           }
         }
       }

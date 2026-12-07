@@ -60,7 +60,7 @@ Scale: 1 = missing, 2 = weak, 3 = usable internally, 4 = ready for a second prod
 
 - **No CI anywhere in the monorepo.** There is no `.github/` folder, so no test, audit or secret scan runs on a push.
 - **No LICENSE or CHANGELOG** in most packages, and no semver release process.
-- **Package names don't match folders**: `nooblyjs-accl-infrastructure` is published as `nooblyjs-accelerator-infrastructure`, and `nooblyjs-accel-commerce` as `nooblyjs-apps-commerce`. `scripts/run-all.js` only matches the `nooblyjs-accel-*` prefix, so it skips infrastructure.
+- **Package names don't match folders**: `nooblyjs-accl-infrastructure` is published as `nooblyjs-accelerator-infrastructure`, and `nooblyjs-accl-commerce` as `nooblyjs-apps-commerce`. `scripts/run-all.js` only matches the `nooblyjs-accl-*` prefix, so it skips infrastructure.
 - **`nooblyjs-core` is the shared dependency and the largest risk.** The npm `1.0.0` release is pinned by commerce and pulls in the AI CLIs. The local core repo is at 2.0.0, which the other packages don't use. Every accelerator should depend on the same core version.
 - **Secrets hygiene.** The committed credentials are removed from tracking, but they remain in history. A secret scanner in CI (see X-EN-01) would stop a repeat.
 
@@ -89,7 +89,7 @@ Priority: **P0** blocks reuse by another product; **P1** needed before a second 
 | CU-EN-04 | P1 | Close the `sendSafeError` gap, or record in the spec that `ClientError` is the only error path. |
 | CU-EN-05 | P1 | Settle PRD open question 2 (multi-tenancy). Payments already plans a `tenantId` mode, so the two should share one design. |
 | CU-EN-06 | P1 | Verify and test the PII masking claim in the schema layer, and the open-redirect guard in tracking. Both were not checked in detail. |
-| CU-EN-07 | P2 | Ship `exports` in `package.json` so hosts can import `nooblyjs-accel-customers/components/*` as payments does. |
+| CU-EN-07 | P2 | Ship `exports` in `package.json` so hosts can import `nooblyjs-accl-customers/components/*` as payments does. |
 
 ### 2.3 Payments (PY-EN)
 

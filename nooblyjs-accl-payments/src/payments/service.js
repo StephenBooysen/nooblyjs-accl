@@ -17,7 +17,7 @@ export function createWork(log) {
   let tail = Promise.resolve();
   return {
     run(fn) {
-      tail = tail.then(fn).catch((err) => log?.error?.(`[accel-payments] background work failed: ${err.stack ?? err.message}`));
+      tail = tail.then(fn).catch((err) => log?.error?.(`[accl-payments] background work failed: ${err.stack ?? err.message}`));
       return tail;
     },
     idle: () => tail,
@@ -94,7 +94,7 @@ export function createPaymentsService(S) {
       await providerCustomer(account);
     } catch (err) {
       if (!(err instanceof ProviderError)) throw err;
-      S.log?.warn?.(`[accel-payments] the provider did not create a customer for ${account.id} yet: ${err.message}`);
+      S.log?.warn?.(`[accl-payments] the provider did not create a customer for ${account.id} yet: ${err.message}`);
     }
     await audit.record({ ctx, action: 'account.created', ref: { type: 'account', id: account.id } });
     events.emit('pay.account.created', { accountId: account.id, externalRef: account.externalRef });
@@ -125,7 +125,7 @@ export function createPaymentsService(S) {
     if (fields.email) fields.email = fields.email.toLowerCase();
     const updated = await repos.accounts.update(id, (a) => ({ ...a, ...fields }), { expectedVersion, what: 'The account' });
     if (updated.providerCustomerRef && (fields.name || fields.email)) {
-      await provider.customers.update(updated.providerCustomerRef, updated).catch((err) => S.log?.warn?.(`[accel-payments] provider customer update: ${err.message}`));
+      await provider.customers.update(updated.providerCustomerRef, updated).catch((err) => S.log?.warn?.(`[accl-payments] provider customer update: ${err.message}`));
     }
     await audit.record({ ctx, action: 'account.updated', ref: { type: 'account', id }, details: { fields: Object.keys(fields) } });
     events.emit('pay.account.updated', { accountId: id, fields: Object.keys(fields) });
@@ -577,7 +577,7 @@ export function createPaymentsService(S) {
           result = await processEvent(w.event);
         } catch (err) {
           const exhausted = before === 'failed' || attempts > WEBHOOK_RETRY_MS.length;
-          S.log?.error?.(`[accel-payments] webhook ${w.eventId} (${w.type}) failed on attempt ${attempts}: ${err.message}`);
+          S.log?.error?.(`[accl-payments] webhook ${w.eventId} (${w.type}) failed on attempt ${attempts}: ${err.message}`);
           const failed = await repos.webhooks.update(id, (x) => ({
             ...x, status: exhausted ? 'failed' : 'retrying', attempts, lastAttemptAt: iso(), lastError: clip(err.message),
             nextAttemptAt: exhausted ? null : iso(now() + WEBHOOK_RETRY_MS[attempts - 1]), result: `failed: ${clip(err.message)}`,

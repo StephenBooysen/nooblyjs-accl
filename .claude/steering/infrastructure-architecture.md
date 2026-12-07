@@ -92,7 +92,7 @@ an example of one, and the seeded code was written against it. This accelerator 
 ### 3.1 `mount(app, eventEmitter, serviceRegistry, options)`
 
 Every NooblyJS accelerator exports the same entry point (decided 2026-11-19, closing O8):
-`mount(app, eventEmitter, serviceRegistry, options)`, as `nooblyjs-accel-customers` and `nooblyjs-accel-payments` do.
+`mount(app, eventEmitter, serviceRegistry, options)`, as `nooblyjs-accl-customers` and `nooblyjs-accl-payments` do.
 
 ```js
 import { mount } from 'nooblyjs-accelerator-infrastructure';
@@ -157,7 +157,7 @@ is the reference implementation of the host contract; `createDevLauncher({ expre
 until it builds a host of its own (sign-in, audit, events, the frame).
 
 Every accelerator a launcher loads has the same entry point, `mount(app, eventEmitter, serviceRegistry, options)`
-(this one, `nooblyjs-accel-customers`, `nooblyjs-accel-payments`); each returns an object with `shutdown()`.
+(this one, `nooblyjs-accl-customers`, `nooblyjs-accl-payments`); each returns an object with `shutdown()`.
 
 ### 3.4 Express 4 and 5
 

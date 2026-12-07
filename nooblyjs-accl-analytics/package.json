@@ -1,5 +1,5 @@
 {
-  "name": "nooblyjs-accel-analytics",
+  "name": "nooblyjs-accl-analytics",
   "version": "0.1.0",
   "description": "Product analytics for NooblyJS applications: record events, summarise them by day and by event name, with privacy filtering and no third-party trackers.",
   "license": "GPL-3.0-only",

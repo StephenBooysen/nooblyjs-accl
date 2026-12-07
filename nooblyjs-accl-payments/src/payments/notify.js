@@ -82,7 +82,7 @@ const cardText = (m) => (m ? `${m.display.brand} ending ${m.display.last4}` : 'y
  * @param {{ customers?: object, notify?: (kind: string, data: object) => Promise<unknown>, brand: string, billingUrl?: (account) => string|null, log?: object, audit: object }} o
  */
 export function createNotifier({ customers, notify, brand, billingUrl = () => null, log, audit }) {
-  const ctx = () => customers?.context?.system?.('accel-payments') ?? { system: true };
+  const ctx = () => customers?.context?.system?.('accl-payments') ?? { system: true };
   let templatesReady = null;
 
   async function ensureTemplates() {
@@ -120,7 +120,7 @@ export function createNotifier({ customers, notify, brand, billingUrl = () => nu
   }
 
   return {
-    ensureTemplates: () => (templatesReady ??= ensureTemplates().catch((err) => { templatesReady = null; log?.warn?.(`[accel-payments] email templates: ${err.message}`); })),
+    ensureTemplates: () => (templatesReady ??= ensureTemplates().catch((err) => { templatesReady = null; log?.warn?.(`[accl-payments] email templates: ${err.message}`); })),
     /**
      * @param {keyof KIND_TEMPLATE} kind
      * @param {{ account: object, invoice?: object, method?: object, failure?: object, nextAttemptAt?: string, final?: boolean, url?: string, idempotencyKey: string }} o
@@ -143,7 +143,7 @@ export function createNotifier({ customers, notify, brand, billingUrl = () => nu
         await audit.record({ action: 'notice.sent', ref: { type: 'account', id: o.account.id }, details: { kind, invoiceId: o.invoice?.id ?? null } });
         return true;
       } catch (err) {
-        log?.warn?.(`[accel-payments] ${kind} email failed: ${err.message}`);
+        log?.warn?.(`[accl-payments] ${kind} email failed: ${err.message}`);
         await audit.record({ action: 'notice.failed', ref: { type: 'account', id: o.account.id }, outcome: 'refused', details: { kind, error: err.message } }).catch(() => {});
         return false;
       }

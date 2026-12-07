@@ -1,4 +1,4 @@
-# nooblyjs-accel-analytics
+# nooblyjs-accl-analytics
 
 Product analytics for NooblyJS applications. Record events from your app, then ask how many happened, on which days,
 and how many people did them. Events are stored in your own nooblyjs-core data service. No third-party tracker is
@@ -9,7 +9,7 @@ Status: **0.1.0**, the first release. See [`.claude/steering/analytics-roadmap.m
 ## Install
 
 ```bash
-npm install nooblyjs-accel-analytics   # peer dependencies: express 4 or 5, nooblyjs-core
+npm install nooblyjs-accl-analytics   # peer dependencies: express 4 or 5, nooblyjs-core
 ```
 
 Node 22.12 or later.
@@ -17,7 +17,7 @@ Node 22.12 or later.
 ## Mount
 
 ```js
-const analytics = require('nooblyjs-accel-analytics');
+const analytics = require('nooblyjs-accl-analytics');
 
 const an = await analytics.mount(app, eventEmitter, serviceRegistry, {
   basePath: '/analytics',          // API at /analytics/api/v1

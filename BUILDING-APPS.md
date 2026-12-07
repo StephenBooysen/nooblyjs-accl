@@ -12,9 +12,9 @@ For what each accelerator is and its status, see the [root README](README.md).
 | Piece | Role in the application | Module format | Status |
 | --- | --- | --- | --- |
 | **nooblyjs-core** | The service registry: data, cache, logging, queues, measuring, events. Your app's foundation. | CommonJS, ESM wrapper | 2.x in the sibling repo (`../nooblyjs-core`). npm publishes 1.0.10. See section 2. |
-| **nooblyjs-accel-customers** 0.3.0 | Customer records, identities, consent, marketing, support. | CommonJS | Phases 0–2 done |
-| **nooblyjs-accel-payments** 0.1.0 | Accounts, cards, invoices, subscriptions, refunds, dunning, Stripe. | **ESM only** | Phases 0–2 done; Stripe exit check open |
-| **nooblyjs-accel-analytics** 0.1.0 | Product events: record, summarise, daily and hourly counts. | CommonJS | 0.1.0 built |
+| **nooblyjs-accl-customers** 0.3.0 | Customer records, identities, consent, marketing, support. | CommonJS | Phases 0–2 done |
+| **nooblyjs-accl-payments** 0.1.0 | Accounts, cards, invoices, subscriptions, refunds, dunning, Stripe. | **ESM only** | Phases 0–2 done; Stripe exit check open |
+| **nooblyjs-accl-analytics** 0.1.0 | Product events: record, summarise, daily and hourly counts. | CommonJS | 0.1.0 built |
 | **nooblyjs-accl-infrastructure** | Noobly Cloud: hosting your app. Not needed to build one. | ESM | Alpha |
 
 Each accelerator is a library. It **mounts** routes and screens on your Express app and never listens on a port. Your
@@ -30,9 +30,9 @@ mkdir blog && cd blog
 npm init -y
 npm install express \
   ../nooblyjs-core \
-  ../nooblyjs-accl/nooblyjs-accel-customers \
-  ../nooblyjs-accl/nooblyjs-accel-payments \
-  ../nooblyjs-accl/nooblyjs-accel-analytics
+  ../nooblyjs-accl/nooblyjs-accl-customers \
+  ../nooblyjs-accl/nooblyjs-accl-payments \
+  ../nooblyjs-accl/nooblyjs-accl-analytics
 ```
 
 Then set `"type": "module"` in `package.json`, because payments is ESM and the example uses `import`.
@@ -73,9 +73,9 @@ This is the example that was run. It uses a memory store and the mock payment pr
 import express from 'express';
 import { EventEmitter } from 'node:events';
 import core from 'nooblyjs-core';
-import customers from 'nooblyjs-accel-customers';
-import analytics from 'nooblyjs-accel-analytics';
-import { mount as mountPayments } from 'nooblyjs-accel-payments';
+import customers from 'nooblyjs-accl-customers';
+import analytics from 'nooblyjs-accl-analytics';
+import { mount as mountPayments } from 'nooblyjs-accl-payments';
 
 const app = express();
 const eventEmitter = new EventEmitter();
@@ -184,14 +184,14 @@ imported the packages by their folder paths rather than by package name, so run 
 `recordConsent`, `canContact(customerId, request)`. Use `upsertByIdentity` for sign-up from a social login, with
 `identity: { namespace, value }`, so one person does not become two customers. Check `canContact` before a newsletter send. The module UIs are at
 `/applications/customer/` and `/applications/marketing/`. Its REST API is documented in
-[the customers README](nooblyjs-accel-customers/README.md) and served as OpenAPI.
+[the customers README](nooblyjs-accl-customers/README.md) and served as OpenAPI.
 
 **Payments: memberships.** `pay.payments` and `pay.billing` hold the in-process APIs. Accounts are where a reader's
 payment details and subscriptions live. Link a reader to an account by `externalRef`, which should be your reader's id.
 Every money-moving request must send an `Idempotency-Key` header, so a retry does not charge twice. The operator screens
 are at `/admin/payments/` and `/admin/billing/`. Payments routes need the sign-in your `auth.roleResolver` provides, and
 `pay.publicPaths` (webhooks, hosted checkout, card components) must stay open without a sign-in. See the
-[payments README](nooblyjs-accel-payments/README.md).
+[payments README](nooblyjs-accl-payments/README.md).
 
 **Analytics: post views.** Record events with `POST /analytics/api/v1/events` and the write key. The analytics mount does
 not expose an in-process record call, so post from the server, as the example does. Read counts with the
@@ -225,7 +225,7 @@ for logs, and the same `eventEmitter` for your own domain events.
 - **Customers storage** is memory only, and payments' Stripe path is not yet verified against a sandbox.
 - **Analytics** counts reset on restart and back-dated events count on the day they are loaded (core MS-AN-04 and MS-AN-05).
 - **Mixed module formats.** Payments is ESM; customers and analytics are CommonJS. An ESM host loads all three with
-  `import`, as above. A CommonJS host can load payments with `await import('nooblyjs-accel-payments')`.
+  `import`, as above. A CommonJS host can load payments with `await import('nooblyjs-accl-payments')`.
 
 ## 8. Running the example
 
@@ -238,6 +238,6 @@ and add a test that starts it and runs the four requests in "Try it".
 ## Related documents
 
 - [Root README](README.md): the monorepo, its packages and their status.
-- [Customers README](nooblyjs-accel-customers/README.md) and [payments README](nooblyjs-accel-payments/README.md): mount options and APIs.
-- [Analytics README](nooblyjs-accel-analytics/README.md): options, the events API, and privacy rules.
+- [Customers README](nooblyjs-accl-customers/README.md) and [payments README](nooblyjs-accl-payments/README.md): mount options and APIs.
+- [Analytics README](nooblyjs-accl-analytics/README.md): options, the events API, and privacy rules.
 - [Core product requirements](../nooblyjs-core/.claude/steering/Product%20Requirements.md): the measuring needs analytics raised (MS-AN-01 to 06).

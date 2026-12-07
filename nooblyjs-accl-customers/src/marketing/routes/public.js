@@ -39,7 +39,7 @@ function registerPublicRoutes({ router, signer, communications, adapters, assetB
 
   router.get('/o/:token', asyncHandler(async (req, res) => {
     const payload = signer.verify(req.params.token.replace(/\.gif$/, ''), 'o');
-    if (payload) await communications.recordOpen(payload, client(req)).catch((err) => logger?.warn?.('[accel-customers] open failed', { error: err.message }));
+    if (payload) await communications.recordOpen(payload, client(req)).catch((err) => logger?.warn?.('[accl-customers] open failed', { error: err.message }));
     res.set({ 'Content-Type': 'image/gif', 'Cache-Control': 'no-store, max-age=0', 'Content-Length': PIXEL.length });
     res.end(PIXEL);
   }));

@@ -1,7 +1,7 @@
 ---
 type: "Roadmap"
 title: "Analytics accelerator: roadmap"
-description: "The build order for nooblyjs-accel-analytics, with phases and exit checks."
+description: "The build order for nooblyjs-accl-analytics, with phases and exit checks."
 tags: ["analytics", "accelerator", "roadmap"]
 ---
 

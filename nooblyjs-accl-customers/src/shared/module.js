@@ -50,7 +50,7 @@ function createModule({ name, app, shared, viewsDir }) {
       } catch (err) {
         ok = false;
         checks[check] = 'failed';
-        logger?.warn?.(`[accel-customers] health check '${check}' failed`, { error: err.message });
+        logger?.warn?.(`[accl-customers] health check '${check}' failed`, { error: err.message });
       }
     }
     res.status(ok ? 200 : 503).json({

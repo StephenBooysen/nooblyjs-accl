@@ -192,7 +192,7 @@ function errorMiddleware({ logger = null, eventEmitter = null } = {}) {
     const { status, body } = toErrorResponse(err);
     if (status >= 500) {
       const detail = { method: req.method, path: req.originalUrl, error: err && err.message, stack: err && err.stack };
-      logger?.error?.('[accel-customers] request failed', detail);
+      logger?.error?.('[accl-customers] request failed', detail);
       eventEmitter?.emit?.('error-response', { status, ...detail });
     }
     if (res.headersSent) return undefined;

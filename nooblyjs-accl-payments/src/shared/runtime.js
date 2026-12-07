@@ -41,10 +41,10 @@ export function createEvents({ eventEmitter, notifying, clock, log }) {
         eventEmitter.emit(type, event);
         eventEmitter.emit('pay.*', event);
       } catch (err) {
-        log?.warn?.(`[accel-payments] a listener of ${type} failed: ${err.message}`);
+        log?.warn?.(`[accl-payments] a listener of ${type} failed: ${err.message}`);
       }
       for (const fn of [...(local.get(type) ?? []), ...(local.get('*') ?? [])]) {
-        Promise.resolve().then(() => fn(event)).catch((err) => log?.warn?.(`[accel-payments] a listener of ${type} failed: ${err.message}`));
+        Promise.resolve().then(() => fn(event)).catch((err) => log?.warn?.(`[accl-payments] a listener of ${type} failed: ${err.message}`));
       }
       try {
         notifying?.publish?.(`pay.${type.split('.')[1]}`, event);

@@ -1,4 +1,4 @@
-# nooblyjs-accel-payments
+# nooblyjs-accl-payments
 
 Billing and payments for NooblyJS applications, as an accelerator library. Read these first, in this order:
 
@@ -17,7 +17,7 @@ npm test          # Express 5 then Express 4, offline, mock provider
 ```
 
 NooblyJS Cloud (`../../nooblyjs-apps/nooblyjs-apps-hero-co`) installs this package with `file:`; npm copies it, so
-after a change here copy `src/`, `index.js` and `package.json` into its `node_modules/nooblyjs-accel-payments/`.
+after a change here copy `src/`, `index.js` and `package.json` into its `node_modules/nooblyjs-accl-payments/`.
 
 ## Layout
 

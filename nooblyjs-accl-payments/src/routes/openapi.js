@@ -38,7 +38,7 @@ export function openapi(module, S) {
   }
   return {
     openapi: '3.1.0',
-    info: { title: `nooblyjs-accel-payments: ${module}`, version: S.version },
+    info: { title: `nooblyjs-accl-payments: ${module}`, version: S.version },
     servers: [{ url: `${S.options.basePath}/${module}/api/v1` }],
     paths,
   };

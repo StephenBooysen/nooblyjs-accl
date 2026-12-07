@@ -1,4 +1,4 @@
-# nooblyjs-accel-payments
+# nooblyjs-accl-payments
 
 > **Status (2026-12-04):** phases 0–2 done and phase 3 built on the mock provider; the Stripe exit check (webhooks and
 > the Payment Element in a browser) is still open; Paystack and reconciliation (phase 4) are not started. See
@@ -16,7 +16,7 @@ worked example.
 ## Install
 
 ```bash
-npm install nooblyjs-accel-payments   # peer dependencies: express 4 or 5, nooblyjs-core
+npm install nooblyjs-accl-payments   # peer dependencies: express 4 or 5, nooblyjs-core
 ```
 
 Node 22.12 or later, ESM.
@@ -26,7 +26,7 @@ Node 22.12 or later, ESM.
 ```js
 import express from 'express';
 import { EventEmitter } from 'node:events';
-import { mount } from 'nooblyjs-accel-payments';
+import { mount } from 'nooblyjs-accl-payments';
 
 const app = express();
 const pay = await mount(app, new EventEmitter(), serviceRegistry, {

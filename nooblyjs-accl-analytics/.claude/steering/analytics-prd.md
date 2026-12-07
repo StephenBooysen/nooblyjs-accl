@@ -1,7 +1,7 @@
 ---
 type: "PRD"
 title: "Analytics accelerator: product requirements"
-description: "What nooblyjs-accel-analytics must do, for whom, and how we will know it works."
+description: "What nooblyjs-accl-analytics must do, for whom, and how we will know it works."
 tags: ["analytics", "accelerator", "prd"]
 ---
 

@@ -2,7 +2,7 @@
 inclusion: always
 type: "Steering"
 title: "Payments accelerator: steering"
-description: "What nooblyjs-accel-payments is, who it is for, what v1 does and does not do, and the rules every change follows."
+description: "What nooblyjs-accl-payments is, who it is for, what v1 does and does not do, and the rules every change follows."
 tags: ["payments", "accelerator", "steering"]
 ---
 
@@ -15,11 +15,11 @@ tags: ["payments", "accelerator", "steering"]
 
 ## 1. In one paragraph
 
-`nooblyjs-accel-payments` is a NooblyJS accelerator that lets an application **charge its customers**: keep billing
+`nooblyjs-accl-payments` is a NooblyJS accelerator that lets an application **charge its customers**: keep billing
 accounts, sell **plans** with **prices** (flat, per seat, or **metered usage**), run **subscriptions**, turn usage into
 **invoices**, collect them from a **saved card** (or another method a provider supports), retry failed payments,
 refund, and keep an auditable **ledger** of every money movement. It never touches raw card numbers: a payment
-**provider** (mock first, then Stripe and Paystack) holds them. Like `nooblyjs-accel-customers` it is a **library**:
+**provider** (mock first, then Stripe and Paystack) holds them. Like `nooblyjs-accl-customers` it is a **library**:
 the host owns Express, the `EventEmitter` and the nooblyjs-core `ServiceRegistry`, and calls
 `mount(app, eventEmitter, serviceRegistry, options)`.
 
@@ -55,7 +55,7 @@ the host owns Express, the `EventEmitter` and the nooblyjs-core `ServiceRegistry
 
 | Area | Capabilities |
 | --- | --- |
-| **Billing accounts** | One per paying party (a NooblyJS Cloud workspace), linked to a customer in `nooblyjs-accel-customers` when it is mounted; currency, country, billing email, tax id, address. |
+| **Billing accounts** | One per paying party (a NooblyJS Cloud workspace), linked to a customer in `nooblyjs-accl-customers` when it is mounted; currency, country, billing email, tax id, address. |
 | **Catalogue** | Products and prices: flat recurring, per unit (seats), metered (sum or max of usage per period), tiered (graduated), one-off; monthly or yearly; free tier allowances. |
 | **Payment methods** | Card through the provider's hosted fields (setup intent → saved method); default method; remove; expiring-card notice. |
 | **Subscriptions** | Create, change plan (proration by day), change quantity, cancel at period end or now, trial, pause collection. |
@@ -108,7 +108,7 @@ Resolved by the host (`auth.roleResolver`), like the customers accelerator.
 
 ## 8. Open decisions
 
-- **O1** Reuse `nooblyjs-accel-customers`' shared building blocks (`schema`, `BaseRepository`, `rbac`, `AuditService`,
+- **O1** Reuse `nooblyjs-accl-customers`' shared building blocks (`schema`, `BaseRepository`, `rbac`, `AuditService`,
   `DomainEventBus`) as a peer dependency, or copy them. **Recommendation:** peer dependency now; extract to a shared
   package when a third accelerator needs them.
 - **O2** First real provider: Stripe (global, mature) or Paystack (South Africa, ZAR, local cards). **Recommendation:**

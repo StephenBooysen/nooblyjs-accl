@@ -1,5 +1,5 @@
 /**
- * @fileoverview nooblyjs-accel-customers: customer data, marketing and
+ * @fileoverview nooblyjs-accl-customers: customer data, marketing and
  * contact-centre modules for NooblyJS applications.
  *
  * The package is a library. The host owns the Express app, the shared
@@ -7,7 +7,7 @@
  *
  * @example
  * const serviceRegistry = require('nooblyjs-core');
- * const customers = require('nooblyjs-accel-customers');
+ * const customers = require('nooblyjs-accl-customers');
  *
  * serviceRegistry.initialize(app, eventEmitter, { ... });
  * const cx = await customers.mount(app, eventEmitter, serviceRegistry, {
@@ -214,7 +214,7 @@ async function mount(app, eventEmitter, serviceRegistry, options = {}) {
     }
   };
   for (const name of opts.modules) result[name] = modules[name].api;
-  core.logger?.info?.(`[accel-customers] mounted ${opts.modules.join(', ')} at ${opts.basePath || '/'} (v${version})`);
+  core.logger?.info?.(`[accl-customers] mounted ${opts.modules.join(', ')} at ${opts.basePath || '/'} (v${version})`);
   return result;
 }
 

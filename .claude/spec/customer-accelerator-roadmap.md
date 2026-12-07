@@ -9,7 +9,7 @@ tags: ["customer-accelerator", "roadmap"]
 
 | | |
 |---|---|
-| **Package** | `nooblyjs-accel-customers` |
+| **Package** | `nooblyjs-accl-customers` |
 | **Status** | v0.3.0: Phases 0–2 complete (Phase 0 with two gaps); Phase 3 is a scaffold. Checked against the code 2026-12-04. |
 | **Date** | 2026-10-02 (checked 2026-12-04) |
 | **Companion docs** | [PRD](customer-accelerator-prd.md) · [Architecture](customer-accelerator-architecture.md) · [Production-readiness review](production-readiness-review.md) |
@@ -39,9 +39,9 @@ Estimates assume one to two developers. Each phase ends in a tagged release, wit
 **Fix the current scaffold.** These issues were found in the repo as of `cb05aa1`:
 
 - [x] `app.js` calls `serviceRegistry.dataServe('memory')`, which does not exist in core (`dataService`). Startup throws. *(Fixed: no `dataServe(` in the code.)*
-- [x] All three module `index.js` files default `app_path` to `'warehouse'`. Their routes default to `'delivery'` (copy-paste from accel-commerce). Views for customer, marketing and support all mount on `/applications/warehouse`. *(Fixed: no `'warehouse'` default left.)*
+- [x] All three module `index.js` files default `app_path` to `'warehouse'`. Their routes default to `'delivery'` (copy-paste from accl-commerce). Views for customer, marketing and support all mount on `/applications/warehouse`. *(Fixed: no `'warehouse'` default left.)*
 - [x] Each module uses its own `DataManager` (raw `fs` JSON files in `./data`), which bypasses core `dataService`. Replace it with the repository layer. *(Fixed: no `DataManager` left.)*
-- [x] `package.json`: `main` points at `app.js` (a server). Change it to `index.js` (library). Rename the package to `nooblyjs-accel-customers`. Add `files`, `engines`, and a `peerDependencies` entry on `nooblyjs-core`. *(Done: `main` is `index.js`, `files` and `engines` (node >=22) set, `nooblyjs-core` is a peer.)*
+- [x] `package.json`: `main` points at `app.js` (a server). Change it to `index.js` (library). Rename the package to `nooblyjs-accl-customers`. Add `files`, `engines`, and a `peerDependencies` entry on `nooblyjs-core`. *(Done: `main` is `index.js`, `files` and `engines` (node >=22) set, `nooblyjs-core` is a peer.)*
 - [x] Hard-coded session secret `'ecommerce-secret'` and a debug `patchEmitter` that logs every event payload, which leaks PII to the console. *(Both removed.)*
 - [x] Local `src/auth` duplicates core `authservice`. Retire it and depend on the host session + core API keys. *(`src/auth` is gone.)*
 - [x] `activities/keepalive.js` stubs (`console.log("Alive")`). Remove them. *(Removed.)*
@@ -147,10 +147,10 @@ Estimates assume one to two developers. Each phase ends in a tagged release, wit
 - [ ] Field-level PII masking by role, plus `view_pii` audit.
 - [ ] Optional multi-tenancy (`tenantId` on context, enforced in BaseRepository).
 - [ ] Metrics via core `measuring`, a real-time supervisor wallboard, campaign reports.
-- [ ] Docs: README quick start (< 15 min), integration guide (accel-commerce example), event catalogue, Swagger complete, upgrade notes.
+- [ ] Docs: README quick start (< 15 min), integration guide (accl-commerce example), event catalogue, Swagger complete, upgrade notes.
 - [ ] Security review: input validation, CSP, signature verification, rate limits on public routes.
 
-**Exit criteria:** all PRD §8 scenarios except 7 pass. Coverage ≥ 80%. Playwright smoke green. Published to npm as `1.0.0`. At least one internal app (accel-commerce) integrated.
+**Exit criteria:** all PRD §8 scenarios except 7 pass. Coverage ≥ 80%. Playwright smoke green. Published to npm as `1.0.0`. At least one internal app (accl-commerce) integrated.
 
 ---
 

@@ -100,7 +100,7 @@ module.exports = function createCustomerModule({ app, shared }) {
       const seed = shared.options.seed;
       if (seed) {
         const result = await seedCustomers(services, typeof seed === 'object' ? seed : {});
-        if (!result.skipped) shared.logger?.info?.(`[accel-customers] seeded ${result.customers} customers, ${result.organizations} organizations`);
+        if (!result.skipped) shared.logger?.info?.(`[accl-customers] seeded ${result.customers} customers, ${result.organizations} organizations`);
       }
     },
     async shutdown() {}

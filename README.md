@@ -5,11 +5,11 @@ Status as of 2026-12-04; each package's roadmap has the detail.
 
 | Folder | Package | What it is | Status | Roadmap |
 | --- | --- | --- | --- | --- |
-| `nooblyjs-accel-customers` | `nooblyjs-accel-customers` 0.3.0 | Customers, marketing and (planned) contact centre | Phases 0–2 done; Phase 3 scaffold | [`.claude/spec/customer-accelerator-roadmap.md`](.claude/spec/customer-accelerator-roadmap.md) |
-| `nooblyjs-accel-payments` | `nooblyjs-accel-payments` 0.1.0 | Billing, invoices, cards, dunning, refunds, Stripe | Phases 0–2 done; Phase 3 built, Stripe exit check open | [`payments-roadmap.md`](nooblyjs-accel-payments/.claude/steering/payments-roadmap.md) |
+| `nooblyjs-accl-customers` | `nooblyjs-accl-customers` 0.3.0 | Customers, marketing and (planned) contact centre | Phases 0–2 done; Phase 3 scaffold | [`.claude/spec/customer-accelerator-roadmap.md`](.claude/spec/customer-accelerator-roadmap.md) |
+| `nooblyjs-accl-payments` | `nooblyjs-accl-payments` 0.1.0 | Billing, invoices, cards, dunning, refunds, Stripe | Phases 0–2 done; Phase 3 built, Stripe exit check open | [`payments-roadmap.md`](nooblyjs-accl-payments/.claude/steering/payments-roadmap.md) |
 | `nooblyjs-accl-infrastructure` | `nooblyjs-accelerator-infrastructure` 0.2.0 | Noobly Cloud: VMs, apps from Git, local servers, platform hosting | Phases 0, 1, 6, 8.9 done; 2–3 and 8 partly built on the mock cloud | [`.claude/steering/infrastructure-roadmap.md`](.claude/steering/infrastructure-roadmap.md) |
-| `nooblyjs-accel-commerce` | `nooblyjs-apps-commerce` 1.0.0 | Example e-commerce, warehouse and delivery app | Application, not an accelerator; no roadmap here | [README](nooblyjs-accel-commerce/README.md) |
-| `nooblyjs-accel-analytics` | `nooblyjs-accel-analytics` 0.1.0 | Product analytics: record events, summarise by day and by event, privacy filtering | 0.1.0 built; 23 tests; PRD and roadmap in `.claude/steering/` | [`analytics-roadmap.md`](nooblyjs-accel-analytics/.claude/steering/analytics-roadmap.md) |
+| `nooblyjs-accl-commerce` | `nooblyjs-apps-commerce` 1.0.0 | Example e-commerce, warehouse and delivery app | Application, not an accelerator; no roadmap here | [README](nooblyjs-accl-commerce/README.md) |
+| `nooblyjs-accl-analytics` | `nooblyjs-accl-analytics` 0.1.0 | Product analytics: record events, summarise by day and by event, privacy filtering | 0.1.0 built; 23 tests; PRD and roadmap in `.claude/steering/` | [`analytics-roadmap.md`](nooblyjs-accl-analytics/.claude/steering/analytics-roadmap.md) |
 
 **Production readiness (2026-12-04):** none of the accelerators is production ready yet. The
 [production-readiness review](.claude/spec/production-readiness-review.md) measures each one against nine gates and
@@ -24,7 +24,7 @@ spec index is [`.claude/spec/index.md`](.claude/spec/index.md).
 ## Setup
 
 ```bash
-npm install                 # postinstall runs scripts/run-all.js install (accelerators in the `nooblyjs-accel-*` folders)
+npm install                 # postinstall runs scripts/run-all.js install (accelerators in the `nooblyjs-accl-*` folders)
 npm test                    # runs each accelerator's `test` script
 ```
 
@@ -37,14 +37,14 @@ one can also be installed on its own (`npm test` inside its folder).
 - **Noobly Cloud on its own:** `cd nooblyjs-accl-infrastructure && npm start`, then open http://localhost:11008/infrastructure.
 - **Root launcher:** `node app.js` (port 3003). It is not runnable yet: it imports the infrastructure package by a name that
   does not resolve from the root, and it does not declare `passport`. See the open item 0.6b in the infrastructure roadmap.
-- **Commerce app:** `cd nooblyjs-accel-commerce && npm start` (port 3003).
+- **Commerce app:** `cd nooblyjs-accl-commerce && npm start` (port 3003).
 
 ## Known issues (2026-12-04)
 
-- `nooblyjs-accel-commerce/data/google-oauth-config.json` and `data/users.json` are tracked in git. The first holds a
+- `nooblyjs-accl-commerce/data/google-oauth-config.json` and `data/users.json` are tracked in git. The first holds a
   Google OAuth client secret and the second a password hash. Rotate the secret, move both files out of git, and decide
   whether the history needs rewriting.
-- `scripts/run-all.js` only picks up folders named `nooblyjs-accel-*`, so `nooblyjs-accl-infrastructure` is skipped by
+- `scripts/run-all.js` only picks up folders named `nooblyjs-accl-*`, so `nooblyjs-accl-infrastructure` is skipped by
   `npm test`, `npm start` and the other scripts.
 - Root `app.js` defines `patchEmitter` but never calls it, and imports the infrastructure package by the wrong path.
 - The root `package.json` requires `passport` without declaring it.

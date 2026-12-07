@@ -116,7 +116,7 @@ class ConsoleAdapter extends ChannelAdapter {
     const providerMessageId = `console-${Date.now().toString(36)}-${this.sequence}`;
     this.outbox.push({ ...message, providerMessageId, sentAt: new Date().toISOString() });
     if (this.outbox.length > this.outboxSize) this.outbox.splice(0, this.outbox.length - this.outboxSize);
-    this.logger?.info?.(`[accel-customers] console ${message.channel} sent`, { communicationId: message.communicationId, providerMessageId });
+    this.logger?.info?.(`[accl-customers] console ${message.channel} sent`, { communicationId: message.communicationId, providerMessageId });
     return { providerMessageId };
   }
 

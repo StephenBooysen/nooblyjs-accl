@@ -2,7 +2,7 @@
 inclusion: always
 type: "Roadmap"
 title: "Payments accelerator: roadmap"
-description: "The build order for nooblyjs-accel-payments, phase by phase, with exit checks."
+description: "The build order for nooblyjs-accl-payments, phase by phase, with exit checks."
 tags: ["payments", "accelerator", "roadmap"]
 ---
 
@@ -33,8 +33,8 @@ into it.
 
 ## Where we start (2026-11-19)
 
-`nooblyjs-accel-payments/` is an empty folder in the accelerators monorepo. The shape to copy is
-`nooblyjs-accel-customers` (library, `mount()`, core `dataService`, module routers and admin UI); the test style is
+`nooblyjs-accl-payments/` is an empty folder in the accelerators monorepo. The shape to copy is
+`nooblyjs-accl-customers` (library, `mount()`, core `dataService`, module routers and admin UI); the test style is
 `nooblyjs-accl-infrastructure` (`node:test`, Express 4 and 5).
 
 ## Phase 0 — Skeleton

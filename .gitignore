@@ -146,5 +146,5 @@ vite.config.ts.timestamp-*
 .application/data/infrastructure/secrets/
 
 # Credentials (never commit; see README for the env variables)
-nooblyjs-accel-commerce/data/google-oauth-config.json
-nooblyjs-accel-commerce/data/users.json
+nooblyjs-accl-commerce/data/google-oauth-config.json
+nooblyjs-accl-commerce/data/users.json

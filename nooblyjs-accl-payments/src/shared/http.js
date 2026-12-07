@@ -17,7 +17,7 @@ export function errorHandler(log) {
     if (err instanceof PayError || (err?.expose && err.status >= 400 && err.status < 500)) {
       return res.status(err.status).json({ error: { code: err.code ?? 'invalid', message: err.message, details: err.details ?? [] } });
     }
-    log?.error?.(`[accel-payments] ${req.method} ${req.originalUrl}: ${err?.stack ?? err}`);
+    log?.error?.(`[accl-payments] ${req.method} ${req.originalUrl}: ${err?.stack ?? err}`);
     res.status(500).json({ error: { code: 'internal', message: 'Something went wrong on our side.', details: [] } });
   };
 }

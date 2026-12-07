@@ -1,4 +1,4 @@
-// nooblyjs-accel-payments: charge an application's customers (steering §1). A library: the host owns Express, the shared
+// nooblyjs-accl-payments: charge an application's customers (steering §1). A library: the host owns Express, the shared
 // EventEmitter and the nooblyjs-core ServiceRegistry, and calls mount(app, eventEmitter, serviceRegistry, options)
 // (spec §3). Everything is checked before anything is mounted; mount() never listens on a port and never initialises
 // the registry; shutdown() is idempotent.
@@ -153,9 +153,9 @@ export async function mount(app, eventEmitter, serviceRegistry, options = {}) {
   const unsubscribeMock = provider.name === 'mock' ? provider.subscribe((body, headers) => S.paymentsService.receiveWebhook('mock', body, headers)) : null;
   // Webhooks stored but never applied (the process stopped in between) are applied now, in the order they came.
   const recovered = S.paymentsService.recoverWebhooks();
-  if (recovered) log?.info?.(`[accel-payments] applying ${recovered} webhook(s) stored before the last stop`);
+  if (recovered) log?.info?.(`[accl-payments] applying ${recovered} webhook(s) stored before the last stop`);
   // The email templates exist before the first notice (an operator's edits to them are kept).
-  if (options.customers) await S.notifier.ensureTemplates().catch((err) => log?.warn?.(`[accel-payments] email templates: ${err.message}`));
+  if (options.customers) await S.notifier.ensureTemplates().catch((err) => log?.warn?.(`[accl-payments] email templates: ${err.message}`));
 
   // The jobs (spec §6): webhook retries, period close, dunning retries, and once a day the expiring-card notices.
   // Webhooks run first, so a payment the provider confirmed is settled before dunning would charge again.
@@ -176,7 +176,7 @@ export async function mount(app, eventEmitter, serviceRegistry, options = {}) {
         }
         await S.work.idle();
       } catch (err) {
-        log?.error?.(`[accel-payments] jobs: ${err.stack ?? err.message}`);
+        log?.error?.(`[accl-payments] jobs: ${err.stack ?? err.message}`);
       } finally {
         ticking = null;
       }
@@ -210,7 +210,7 @@ export async function mount(app, eventEmitter, serviceRegistry, options = {}) {
   };
 
   let closed = false;
-  log?.info?.(`[accel-payments] mounted ${opts.modules.join(', ')} at ${opts.basePath || '/'} with the ${provider.name} provider (v${version})`);
+  log?.info?.(`[accl-payments] mounted ${opts.modules.join(', ')} at ${opts.basePath || '/'} with the ${provider.name} provider (v${version})`);
   return {
     name: 'payments',
     version,

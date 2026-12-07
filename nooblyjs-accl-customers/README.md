@@ -1,4 +1,4 @@
-# nooblyjs-accel-customers
+# nooblyjs-accl-customers
 
 A NooblyJS accelerator for customer applications: customer data management (CDP-style profiles,
 contact points, identities, consent), marketing communications, and contact-centre customer service.
@@ -18,7 +18,7 @@ host's configuration.
 const express = require('express');
 const { EventEmitter } = require('events');
 const serviceRegistry = require('nooblyjs-core');
-const customers = require('nooblyjs-accel-customers');
+const customers = require('nooblyjs-accl-customers');
 
 const app = express();
 const eventEmitter = new EventEmitter();
@@ -125,7 +125,7 @@ Public routes (no session; signed tokens or webhook signatures) at `{basePath}/m
 (unsubscribe page and one-click POST), `/webhooks/{adapter}?tenant=` (delivery, bounce, complaint).
 
 ```js
-const customers = require('nooblyjs-accel-customers');
+const customers = require('nooblyjs-accl-customers');
 await customers.mount(app, eventEmitter, serviceRegistry, {
   marketing: {
     channels: { email: customers.adapters.smtp({ transport: nodemailer.createTransport(smtpUrl) }) },

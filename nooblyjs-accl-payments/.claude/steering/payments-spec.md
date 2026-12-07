@@ -2,14 +2,14 @@
 inclusion: always
 type: "Spec"
 title: "Payments accelerator: spec"
-description: "How nooblyjs-accel-payments is built: mount(), modules, records, provider contract, API, events, UI and tests."
+description: "How nooblyjs-accl-payments is built: mount(), modules, records, provider contract, API, events, UI and tests."
 tags: ["payments", "accelerator", "spec", "architecture"]
 ---
 
 # Payments accelerator: spec
 
 > **Status:** Draft v0.1 · 2026-11-19. What and why: `payments-steering.md`. Order: `payments-roadmap.md`.
-> Sister accelerators: `../../nooblyjs-accel-customers` (same library shape), `../../nooblyjs-accl-infrastructure`
+> Sister accelerators: `../../nooblyjs-accl-customers` (same library shape), `../../nooblyjs-accl-infrastructure`
 > (usage source for NooblyJS Cloud).
 
 ## 1. Stack
@@ -20,7 +20,7 @@ tags: ["payments", "accelerator", "spec", "architecture"]
 | HTTP | The host's Express (4 or 5), `express` as a **peer dependency**; routers built with the host's `express.Router` |
 | Storage | nooblyjs-core `dataService` (memory / file / MongoDB, the host's choice), containers prefixed `pay_` |
 | Cache, queue, scheduling, notifying, logging | nooblyjs-core services, instances named `payments` |
-| Customers | `nooblyjs-accel-customers` optional peer: account ↔ customer link, transactional email, timeline |
+| Customers | `nooblyjs-accl-customers` optional peer: account ↔ customer link, transactional email, timeline |
 | Providers | `mock` built in; Stripe and Paystack over `fetch` against their REST APIs (no SDKs), loaded lazily |
 | PDF | Invoices rendered as HTML (template) and PDF via a small dependency-free PDF writer (decide in Phase 3) |
 | UI | Plain JS + Bootstrap 5.3 + Bootstrap Icons + the NooblyJS theme (`styles.css` verbatim copy) |
@@ -29,7 +29,7 @@ tags: ["payments", "accelerator", "spec", "architecture"]
 ## 2. Package layout
 
 ```
-nooblyjs-accel-payments/
+nooblyjs-accl-payments/
 ├── index.js                     mount(), version, building blocks, adapters
 ├── src/
 │   ├── shared/                  money.js (integer arithmetic, rounding, formatting), ids.js, idempotency.js,
@@ -52,7 +52,7 @@ nooblyjs-accel-payments/
 The entry point every NooblyJS accelerator shares.
 
 ```js
-import payments from 'nooblyjs-accel-payments';   // or: const { mount } = await import(...) from CommonJS
+import payments from 'nooblyjs-accl-payments';   // or: const { mount } = await import(...) from CommonJS
 
 const pay = await payments.mount(app, eventEmitter, serviceRegistry, {
   modules: ['payments', 'billing'],              // billing requires payments; 'reporting' requires billing

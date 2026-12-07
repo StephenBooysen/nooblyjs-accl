@@ -1,5 +1,5 @@
 {
-  "name": "nooblyjs-accel-payments",
+  "name": "nooblyjs-accl-payments",
   "version": "0.1.0",
   "description": "NooblyJS accelerator to charge customers: billing accounts, plans and metered prices, subscriptions, invoices, saved cards through a provider (mock, Stripe), dunning, refunds and a double-entry ledger.",
   "type": "module",

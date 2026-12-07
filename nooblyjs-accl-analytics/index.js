@@ -1,9 +1,9 @@
 'use strict';
 
 /**
- * nooblyjs-accel-analytics: product analytics for NooblyJS applications.
+ * nooblyjs-accl-analytics: product analytics for NooblyJS applications.
  *
- *   const analytics = require('nooblyjs-accel-analytics');
+ *   const analytics = require('nooblyjs-accl-analytics');
  *   const an = await analytics.mount(app, eventEmitter, serviceRegistry, { basePath: '/analytics' });
  *   // POST {basePath}/api/v1/events, GET {basePath}/api/v1/summary, GET {basePath}/api/v1/top
  *   await an.shutdown();
@@ -78,7 +78,7 @@ async function mount(app, eventEmitter, serviceRegistry, options = {}) {
   const metrics = createMetrics({
     measuring,
     maxNames: opts.maxMetricNames,
-    onError: (error) => { eventEmitter.emit('analytics.metrics.failed', { message: error.message }); if (logger) logger.warn?.('[accel-analytics] metrics: ' + error.message); },
+    onError: (error) => { eventEmitter.emit('analytics.metrics.failed', { message: error.message }); if (logger) logger.warn?.('[accl-analytics] metrics: ' + error.message); },
   });
 
   const apiBase = `${opts.basePath}/api/v1`;

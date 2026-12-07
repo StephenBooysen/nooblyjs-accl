@@ -85,12 +85,12 @@ module.exports = function createMarketingModule({ app, shared, modules }) {
   let secret = tracking.signingSecret;
   if (!secret) {
     secret = crypto.randomBytes(32).toString('hex');
-    logger?.warn?.('[accel-customers] marketing.tracking.signingSecret is not set: tracking and unsubscribe links stop working after a restart');
+    logger?.warn?.('[accl-customers] marketing.tracking.signingSecret is not set: tracking and unsubscribe links stop working after a restart');
   }
   const signer = new TokenSigner(secret);
   const publicBaseUrl = `${String(tracking.baseUrl || '').replace(/\/$/, '')}${scaffold.publicBase}`;
   const trackingUrls = new TrackingUrls({ signer, publicBase: publicBaseUrl });
-  if (!tracking.baseUrl) logger?.warn?.('[accel-customers] marketing.tracking.baseUrl is not set: links in messages are relative');
+  if (!tracking.baseUrl) logger?.warn?.('[accl-customers] marketing.tracking.baseUrl is not set: links in messages are relative');
 
   // services
   const tenants = new Set(['default']);
@@ -168,7 +168,7 @@ module.exports = function createMarketingModule({ app, shared, modules }) {
     async init() {
       for (const repo of Object.values(repos)) await repo.init();
       const requeued = await scheduler.recover(shared.options.containerPrefix);
-      if (requeued) logger?.info?.(`[accel-customers] re-queued ${requeued} communications`);
+      if (requeued) logger?.info?.(`[accl-customers] re-queued ${requeued} communications`);
       if (shared.options.seed) await seedMarketing(services);
       if (options.autoStart !== false) {
         dispatcher.start();

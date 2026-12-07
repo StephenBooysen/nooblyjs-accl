@@ -111,7 +111,7 @@ class Dispatcher {
     }
     this.active_ += jobs.length;
     await Promise.all(jobs.map((item) => this.process(item.id, item.n)
-      .catch((err) => this.logger?.error?.('[accel-customers] dispatch failed', { communicationId: item.id, error: err.message }))
+      .catch((err) => this.logger?.error?.('[accl-customers] dispatch failed', { communicationId: item.id, error: err.message }))
       .finally(() => { this.active_ -= 1; })));
     return jobs.length;
   }
@@ -140,7 +140,7 @@ class Dispatcher {
     try {
       return await this.run_(claimed, ctx);
     } catch (err) {
-      this.logger?.error?.('[accel-customers] pipeline error', { communicationId: id, error: err.message });
+      this.logger?.error?.('[accl-customers] pipeline error', { communicationId: id, error: err.message });
       return this.retryOrFail_(claimed, 'pipeline_error', ctx);
     }
   }
@@ -217,7 +217,7 @@ class Dispatcher {
         if (comm.channel === 'email' && rendered.bodyHtml) rendered.bodyHtml = addOpenPixel(rendered.bodyHtml, this.trackingUrls.open(ctx.tenantId, comm.id));
       }
     } catch (err) {
-      this.logger?.warn?.('[accel-customers] render failed', { communicationId: comm.id, error: err.message });
+      this.logger?.warn?.('[accl-customers] render failed', { communicationId: comm.id, error: err.message });
       return this.skip_(comm, 'skipped', 'render_failed', ctx, { to, error: 'render_failed' });
     }
 

@@ -9,7 +9,7 @@ tags: ["customer-accelerator", "prd"]
 
 | | |
 |---|---|
-| **Package** | `nooblyjs-accel-customers` |
+| **Package** | `nooblyjs-accl-customers` |
 | **Status** | Draft v0.1 |
 | **Date** | 2026-10-02 |
 | **Companion docs** | [Architecture](customer-accelerator-architecture.md) · [Build Roadmap](customer-accelerator-roadmap.md) · [Production-readiness review](production-readiness-review.md) |
@@ -26,7 +26,7 @@ The Customer Accelerator is an npm module that a NooblyJS application adds to it
 
 All infrastructure (persistence, cache, search, queueing, scheduling, workflow, notifications, files, metrics, AI, auth) comes from **`nooblyjs-core`** through its `ServiceRegistry`. The accelerator owns only the domain model, business rules, REST routes, events and admin UIs.
 
-The accelerator is not a full CRM suite and not a telephony platform. It provides the **system of record and the APIs** that the host application, other accelerators (e.g. `nooblyjs-accel-commerce`) and external channel providers plug into.
+The accelerator is not a full CRM suite and not a telephony platform. It provides the **system of record and the APIs** that the host application, other accelerators (e.g. `nooblyjs-accl-commerce`) and external channel providers plug into.
 
 ## 2. Problem statement
 
@@ -61,7 +61,7 @@ We deliberately borrow proven concepts rather than inventing new ones.
 
 ### 4.1 Goals
 
-- **G1. Drop-in.** `npm i nooblyjs-accel-customers` plus one `mount()` call gives working APIs and admin UIs.
+- **G1. Drop-in.** `npm i nooblyjs-accl-customers` plus one `mount()` call gives working APIs and admin UIs.
 - **G2. Complete core object model** for customer, marketing and contact centre (section 7).
 - **G3. Infrastructure-agnostic.** Zero direct database, queue or SMTP code. Everything goes through `nooblyjs-core` services, so provider swaps are configuration-only.
 - **G4. Composable.** Each of the three modules can be enabled on its own. Marketing and Support depend on Customer.
